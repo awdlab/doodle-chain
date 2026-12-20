@@ -42,8 +42,12 @@ export class TextboxComponent implements ControlValueAccessor, OnInit {
   protected readonly id = computed(() => this.name() || this.formControlName());
   public readonly placeholder = input<string>('');
   public readonly inputType = input<InputType>('text');
+  // The caret overlay needs selectionStart, which number and email inputs don't expose: render them as text.
   protected readonly inputTypeInternal = computed(() =>
-    this.inputType() === 'number' ? 'text' : this.inputType()
+    this.inputType() === 'password' ? 'password' : 'text'
+  );
+  protected readonly inputMode = computed(() =>
+    this.inputType() === 'email' ? 'email' : this.inputType() === 'number' ? 'numeric' : null
   );
   protected readonly caret = signal<{ top: number; left: number; height: number } | null>(null);
   public readonly hidePlaceholderOnInput = input<boolean>(false);
