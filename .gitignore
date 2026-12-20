@@ -6,3 +6,6 @@ api/src/models/ws-event-definitions.model.ts
 
 # AI
 **/.playwright-mcp/**
+
+# Angular build cache, anywhere
+.angular/
