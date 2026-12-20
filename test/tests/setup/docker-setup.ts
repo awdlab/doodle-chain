@@ -1,11 +1,6 @@
 import { test as setup } from '@playwright/test';
 
-import {
-  StartedTestContainer,
-  GenericContainer,
-  MongoDBContainer,
-  StartedMongoDBContainer,
-} from 'testcontainers';
+import { StartedTestContainer, GenericContainer } from 'testcontainers';
 import { settings } from '../util/application-url';
 
 let frontendContainer: StartedTestContainer | undefined;
