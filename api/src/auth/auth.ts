@@ -1,6 +1,6 @@
 import { devUserId } from '@awdlab/account/server';
 import { expressAuth } from '@awdlab/account/express';
-import { UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import supertokens from 'supertokens-node';
 import Session from 'supertokens-node/recipe/session';
@@ -32,6 +32,23 @@ export async function requireUser(req: Request, res: Response): Promise<UserInfo
   const user = await userOf(req, res);
   if (!user) {
     throw new UnauthorizedException();
+  }
+  return user;
+}
+
+/** The same `ADMIN_IDS` (comma separated user ids) as the account app's /admin. */
+const admins = new Set(
+  (process.env.ADMIN_IDS ?? '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+);
+export const isAdmin = (userId: string) => admins.has(userId);
+
+export async function requireAdmin(req: Request, res: Response): Promise<UserInfo> {
+  const user = await requireUser(req, res);
+  if (!isAdmin(user.id)) {
+    throw new ForbiddenException();
   }
   return user;
 }

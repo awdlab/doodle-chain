@@ -73,6 +73,13 @@
         (onClick)="navigateToSettings()"
         [text]="i18n.home_settings()"
       />
+      @if (admin()) {
+        <awd-button
+          data-testid="admin-button"
+          (onClick)="navigateToAdmin()"
+          [text]="i18n.home_admin()"
+        />
+      }
       <awd-button data-testid="logout-button" (onClick)="logout()" [text]="i18n.shared_logout()" />
     }
   </div>

@@ -29,7 +29,7 @@ import { AuthService } from '@shared/auth';
 import { ButtonComponent } from '@shared/controls';
 import { injectI18n } from '@shared/i18n';
 
-import { isBrowser, observeWidth } from '../../shared/utils';
+import { assertBody, isBrowser, observeWidth } from '../../shared/utils';
 import { EXAMPLE_SIZE, exampleLayers } from '../example/example-project';
 import { CanvasComponent, CanvasSettings } from '../lobby/canvas/canvas.component';
 
@@ -51,6 +51,7 @@ export class HomeComponent {
   private readonly _browser = isBrowser();
   protected readonly i18n = injectI18n();
   protected readonly loggedIn = signal(false);
+  protected readonly admin = signal(false);
 
   protected readonly settings: Required<CanvasSettings> = {
     width: EXAMPLE_SIZE,
@@ -89,7 +90,11 @@ export class HomeComponent {
 
   constructor() {
     if (this._browser) {
-      this._authService.hasSession().then(loggedIn => this.loggedIn.set(loggedIn));
+      this._authService.hasSession().then(async loggedIn => {
+        this.loggedIn.set(loggedIn);
+        const me = loggedIn ? await this._authService.getUserInfo() : undefined;
+        this.admin.set(!!(me?.ok && assertBody(me).admin));
+      });
     }
 
     observeWidth(this._stageBoxes, this._stageSize);
@@ -120,6 +125,9 @@ export class HomeComponent {
   }
   protected navigateToSettings(): void {
     this._router.navigate(['settings']);
+  }
+  protected navigateToAdmin(): void {
+    this._router.navigate(['admin']);
   }
   protected navigateToExample(): void {
     this._router.navigate(['example']);

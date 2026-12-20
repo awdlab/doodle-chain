@@ -29,7 +29,8 @@ export class AuthService {
     if (!this._acc) {
       return;
     }
-    const page = url !== undefined ? new URL(`/${url.replace(/^\//, '')}`, location.origin) : undefined;
+    const page =
+      url !== undefined ? new URL(`/${url.replace(/^\//, '')}`, location.origin) : undefined;
     if (this._acc.signIn(page) === 'failed') {
       // The account app sent the user straight back without a session here (e.g. blocked cookies).
       console.error('Sign-in failed');
@@ -65,6 +66,11 @@ export class AuthService {
   /** The account page (handle, sign-in methods, data download, deletion), coming back to the current page. */
   public accountUrl(): string | undefined {
     return this._acc?.accountUrl();
+  }
+
+  /** The account app's Impressum, privacy notice and terms (whatever its operator set up; none on the server). */
+  public async legalLinks() {
+    return (await this._acc?.links().catch(() => undefined)) ?? [];
   }
 
   /** Signs out of every awdlab app. */

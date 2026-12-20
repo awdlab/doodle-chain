@@ -1,0 +1,93 @@
+<div class="paper-container">
+  <h2>{{ i18n.admin_title() }}</h2>
+  <div class="content">
+    @if (users.isLoading()) {
+      <awd-loading
+        [label]="i18n.shared_loading()"
+        animate.enter="fade-in-late"
+        animate.leave="fade-out"
+      />
+    } @else if (users.value() === null) {
+      <p role="alert">{{ i18n.admin_forbidden() }}</p>
+    } @else {
+      @if (linked() !== null) {
+        <p role="status" data-testid="admin-linked">{{ i18n.admin_linked({ count: linked() }) }}</p>
+      }
+      <table animate.enter="fade-in">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.admin_user() }}</th>
+            <th scope="col">{{ i18n.admin_kind() }}</th>
+            <th scope="col" class="num">{{ i18n.admin_lobbies() }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users.value(); track u.userId ?? u.email) {
+            <tr [class.selected]="selected() === u">
+              <td>
+                <button
+                  type="button"
+                  class="row-button"
+                  [attr.aria-expanded]="selected() === u"
+                  (click)="select(u)"
+                >
+                  {{ label(u) }}
+                </button>
+              </td>
+              <td>{{ u.userId ? i18n.admin_account() : i18n.admin_oldLogin() }}</td>
+              <td class="num">{{ u.lobbies }}</td>
+            </tr>
+            @if (selected() === u) {
+              <tr class="details">
+                <td colspan="3">
+                  @if (lobbies.isLoading()) {
+                    <awd-loading [label]="i18n.shared_loading()" />
+                  } @else {
+                    <ul>
+                      @for (l of lobbies.value(); track l.id) {
+                        <li>
+                          <a [routerLink]="l.link">{{ l.name }}</a>
+                        </li>
+                      } @empty {
+                        <li>{{ i18n.admin_noLobbies() }}</li>
+                      }
+                    </ul>
+                  }
+                  @if (!u.userId) {
+                    <div class="link">
+                      <label>
+                        {{ i18n.admin_linkTo() }}
+                        <select
+                          [value]="linkTo()"
+                          (change)="linkTo.set($any($event.target).value)"
+                          data-testid="admin-link-select"
+                        >
+                          <option value="">–</option>
+                          @for (a of accounts(); track a.userId) {
+                            <option [value]="a.userId">{{ label(a) }}</option>
+                          }
+                        </select>
+                      </label>
+                      <awd-button
+                        data-testid="admin-link-button"
+                        (onClick)="link()"
+                        [text]="i18n.admin_link()"
+                      />
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  <div class="actions">
+    <awd-button
+      data-testid="back-button"
+      (onClick)="navigateHome()"
+      [text]="i18n.shared_goHome()"
+    />
+  </div>
+</div>

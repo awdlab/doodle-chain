@@ -7,6 +7,14 @@
       <router-outlet></router-outlet>
     </div>
   </div>
+  <!-- Impressum, privacy notice and terms from the account app (as frame and planner show them). -->
+  @if (legal().length) {
+    <footer class="legal">
+      @for (l of legal(); track l.href) {
+        <a [href]="l.href">{{ legalLabels[l.label]() }}</a>
+      }
+    </footer>
+  }
 </div>
 
 <!-- The page being navigated away from is still readable, so this annotates rather

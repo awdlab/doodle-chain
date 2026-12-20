@@ -9,6 +9,7 @@ import {
   Router,
   RouterOutlet,
 } from '@angular/router';
+import { AuthService } from '@shared/auth';
 import { LoadingComponent } from '@shared/controls';
 import { injectI18n } from '@shared/i18n';
 import { filter, map } from 'rxjs';
@@ -22,6 +23,15 @@ import { filter, map } from 'rxjs';
 export class BaseComponent {
   protected readonly i18n = injectI18n();
   protected readonly enableRouterTransitions = signal(false);
+  protected readonly legal = signal<{ label: 'Impressum' | 'Privacy' | 'Terms'; href: string }[]>(
+    []
+  );
+  protected readonly legalLabels = {
+    Impressum: this.i18n.legal_impressum,
+    Privacy: this.i18n.legal_privacy,
+    Terms: this.i18n.legal_terms,
+  };
+  private readonly _authService = inject(AuthService);
 
   /**
    * True while the router is resolving a navigation. Route resolvers (lobbyResolver) hit
@@ -44,6 +54,7 @@ export class BaseComponent {
 
   constructor() {
     afterNextRender(() => {
+      this._authService.legalLinks().then(l => this.legal.set(l));
       setTimeout(() => {
         this.enableRouterTransitions.set(true);
       }, 1000);

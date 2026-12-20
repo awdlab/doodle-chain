@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
-import { requireUser } from './auth/auth.js';
+import { isAdmin, requireUser } from './auth/auth.js';
 import { UserInfo } from './auth/user-info.dto.js';
 import { LegacyLinkConfirmRequestDto } from './models/dtos/legacy-link-confirm-request.dto.js';
 import { LegacyLinkConfirmResponseDto } from './models/dtos/legacy-link-confirm-response.dto.js';
@@ -28,7 +28,7 @@ export class MeController {
   ): Promise<UserInfo> {
     const user = await requireUser(req, res);
     await this._lobbyService.claimByEmail(user);
-    return user;
+    return { id: user.id, email: user.email, admin: isAdmin(user.id) };
   }
 
   @Post('legacy-link')

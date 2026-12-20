@@ -45,7 +45,8 @@
     "exampleNote": "Those four sheets are one real example project, sixteen contributions deep.",
     "seeExample": "See all sixteen",
     "howItWorks": "How it works",
-    "stageCaption": "after {{count}}"
+    "stageCaption": "after {{count}}",
+    "admin": "Admin"
   },
   "newLobby": {
     "title": "Create new project",
@@ -145,5 +146,23 @@
     "pixelsLabel": "px",
     "cta": "Start your own",
     "backHome": "Back"
+  },
+  "admin": {
+    "title": "Admin",
+    "forbidden": "This page is for admins.",
+    "user": "User",
+    "kind": "Kind",
+    "lobbies": "Projects",
+    "account": "awdlab account",
+    "oldLogin": "Old login",
+    "noLobbies": "No projects.",
+    "linkTo": "Move projects to account",
+    "link": "Link",
+    "linked": "Done: {{count}} project(s) moved."
+  },
+  "legal": {
+    "impressum": "Impressum",
+    "privacy": "Privacy",
+    "terms": "Terms"
   }
 }

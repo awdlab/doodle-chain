@@ -1,6 +1,7 @@
 @use 'vars';
 
 .container {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -45,5 +46,21 @@
     &.paper-bg-2 {
       transform: rotate(-1deg);
     }
+  }
+}
+
+.legal {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 5vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.875rem;
+  a {
+    color: inherit;
   }
 }

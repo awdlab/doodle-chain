@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AdminController } from './admin.controller.js';
 import { ConfigModule } from './config.module.js';
 import { IterationEditGateway } from './iteration-edit.gateway.js';
 import { LobbyController } from './lobby.controller.js';
@@ -13,7 +14,7 @@ import { WsService } from './services/ws.service.js';
 
 @Module({
   imports: [ConfigModule],
-  controllers: [MeController, LobbyController],
+  controllers: [MeController, LobbyController, AdminController],
   providers: [
     DbService,
     LobbyService,

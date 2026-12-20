@@ -67,6 +67,11 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'admin',
+    canActivate: [isLoggedInGuard],
+    loadComponent: () => import('./admin/admin.component').then(m => m.AdminComponent),
+  },
+  {
     path: 'settings',
     canActivate: [isLoggedInGuard],
     children: [
@@ -77,7 +82,9 @@ export const routes: Routes = [
       {
         path: 'link/:token',
         loadComponent: () =>
-          import('./settings/legacy-link-confirm.component').then(m => m.LegacyLinkConfirmComponent),
+          import('./settings/legacy-link-confirm.component').then(
+            m => m.LegacyLinkConfirmComponent
+          ),
       },
     ],
   },
