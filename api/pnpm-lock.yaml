@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@awdlab/account':
-        specifier: 0.3.0
-        version: 0.3.0(supertokens-node@21.1.2)
+        specifier: 0.4.0
+        version: 0.4.0(supertokens-node@21.1.2)
       '@nestjs/common':
         specifier: ^12.7.2
         version: 12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -120,8 +120,8 @@ packages:
     resolution: {integrity: sha512-a1h7xNqBLQVo1e5eCyOU3axSbA9AFU6nnSH5QhlNhggfMeZde+eBrueSt25xsewoxlKO8EvkVT3+knMUkDYiGQ==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0, npm: ^6.11.0 || ^7.5.6 || >=8.0.0, yarn: '>= 1.13.0'}
 
-  '@awdlab/account@0.3.0':
-    resolution: {integrity: sha512-ooMR9sYW8kLzcMhFh2dv08lyoKo0X5Pkh70phemqHA3u0JdfwK0JVu9s+7QNkH6ylCq6PrbldUej8B7rjkyACQ==}
+  '@awdlab/account@0.4.0':
+    resolution: {integrity: sha512-hV2/+nMwQ3AjUCJpe1ojL74HB0oyJZrZcgQmNT8eUU6dQMlUyJfmy6MeX20UkCrRAdAV/cx8V1wvQx/UvQX45Q==}
     engines: {node: '>=22'}
     peerDependencies:
       hono: '>=4'
@@ -2160,7 +2160,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@awdlab/account@0.3.0(supertokens-node@21.1.2)':
+  '@awdlab/account@0.4.0(supertokens-node@21.1.2)':
     optionalDependencies:
       supertokens-node: 21.1.2
 

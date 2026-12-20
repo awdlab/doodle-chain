@@ -24,8 +24,8 @@ export async function emailOf(userId: string): Promise<string | undefined> {
 
 /** The signed-in user, or null. An expired access token throws; the exception filter turns that into a 401. */
 export async function userOf(req: Request, res: Response): Promise<UserInfo | null> {
-  const id = await auth.userId(req, res);
-  return id ? { id, email: await emailOf(id) } : null;
+  const s = await auth.session(req, res);
+  return s ? { id: s.userId, email: await emailOf(s.userId), admin: s.admin } : null;
 }
 
 export async function requireUser(req: Request, res: Response): Promise<UserInfo> {
@@ -36,18 +36,10 @@ export async function requireUser(req: Request, res: Response): Promise<UserInfo
   return user;
 }
 
-/** The same `ADMIN_IDS` (comma separated user ids) as the account app's /admin. */
-const admins = new Set(
-  (process.env.ADMIN_IDS ?? '')
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean)
-);
-export const isAdmin = (userId: string) => admins.has(userId);
-
+/** The account app's admins, from the access token's admin claim (dev mode: the dev user `dev-admin`). */
 export async function requireAdmin(req: Request, res: Response): Promise<UserInfo> {
   const user = await requireUser(req, res);
-  if (!isAdmin(user.id)) {
+  if (!user.admin) {
     throw new ForbiddenException();
   }
   return user;

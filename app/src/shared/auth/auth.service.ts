@@ -54,6 +54,11 @@ export class AuthService {
     return Session.getUserId();
   }
 
+  /** The access token's admin claim (the account app's admins). For the UI; the API checks it again. */
+  public async isAdmin(): Promise<boolean> {
+    return (await this._acc?.admin()) ?? false;
+  }
+
   /** Refreshes the access token (e.g. before reconnecting the websocket). False when the session is gone. */
   public async refresh(): Promise<boolean> {
     if (!this._acc) {

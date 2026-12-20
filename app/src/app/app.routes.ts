@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { isLoggedInGuard } from '@shared/auth';
+import { isAdminGuard, isLoggedInGuard } from '@shared/auth';
 
 import { HomeComponent } from './home/home.component';
 import { DownloadComponent } from './lobby/download/download.component';
@@ -68,7 +68,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    canActivate: [isLoggedInGuard],
+    canActivate: [isLoggedInGuard, isAdminGuard],
     loadComponent: () => import('./admin/admin.component').then(m => m.AdminComponent),
   },
   {

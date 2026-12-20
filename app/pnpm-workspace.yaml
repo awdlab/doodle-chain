@@ -9,4 +9,4 @@ allowBuilds:
 # 4 days
 minimumReleaseAge: 5760
 minimumReleaseAgeExclude:
-  - '@awdlab/account@0.3.0'
+  - '@awdlab/account'

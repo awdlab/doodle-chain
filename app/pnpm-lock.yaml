@@ -33,8 +33,8 @@ importers:
         specifier: ^22.3.2
         version: 22.3.2(7a517162e93170e3c31945ba896eb5cc)
       '@awdlab/account':
-        specifier: 0.3.0
-        version: 0.3.0(supertokens-web-js@0.14.0)
+        specifier: 0.4.0
+        version: 0.4.0(supertokens-web-js@0.14.0)
       '@fontsource-variable/playpen-sans':
         specifier: ^5.3.1
         version: 5.3.1
@@ -368,8 +368,8 @@ packages:
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
 
-  '@awdlab/account@0.3.0':
-    resolution: {integrity: sha512-ooMR9sYW8kLzcMhFh2dv08lyoKo0X5Pkh70phemqHA3u0JdfwK0JVu9s+7QNkH6ylCq6PrbldUej8B7rjkyACQ==}
+  '@awdlab/account@0.4.0':
+    resolution: {integrity: sha512-hV2/+nMwQ3AjUCJpe1ojL74HB0oyJZrZcgQmNT8eUU6dQMlUyJfmy6MeX20UkCrRAdAV/cx8V1wvQx/UvQX45Q==}
     engines: {node: '>=22'}
     peerDependencies:
       hono: '>=4'
@@ -4113,7 +4113,7 @@ snapshots:
       package-manager-detector: 1.10.0
       tinyexec: 1.5.1
 
-  '@awdlab/account@0.3.0(supertokens-web-js@0.14.0)':
+  '@awdlab/account@0.4.0(supertokens-web-js@0.14.0)':
     optionalDependencies:
       supertokens-web-js: 0.14.0
 

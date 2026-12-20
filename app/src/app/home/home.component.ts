@@ -29,7 +29,7 @@ import { AuthService } from '@shared/auth';
 import { ButtonComponent } from '@shared/controls';
 import { injectI18n } from '@shared/i18n';
 
-import { assertBody, isBrowser, observeWidth } from '../../shared/utils';
+import { isBrowser, observeWidth } from '../../shared/utils';
 import { EXAMPLE_SIZE, exampleLayers } from '../example/example-project';
 import { CanvasComponent, CanvasSettings } from '../lobby/canvas/canvas.component';
 
@@ -90,11 +90,8 @@ export class HomeComponent {
 
   constructor() {
     if (this._browser) {
-      this._authService.hasSession().then(async loggedIn => {
-        this.loggedIn.set(loggedIn);
-        const me = loggedIn ? await this._authService.getUserInfo() : undefined;
-        this.admin.set(!!(me?.ok && assertBody(me).admin));
-      });
+      this._authService.hasSession().then(loggedIn => this.loggedIn.set(loggedIn));
+      this._authService.isAdmin().then(admin => this.admin.set(admin));
     }
 
     observeWidth(this._stageBoxes, this._stageSize);
