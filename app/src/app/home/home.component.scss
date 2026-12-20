@@ -15,6 +15,13 @@ $stepTitleFont: 0.78 * vars.$fontSizeBase;
   flex-direction: column;
   gap: 4px;
 
+  .byline {
+    font-size: 0.45em;
+    font-weight: vars.$fontWeightNormal;
+    color: vars.$colorContent3;
+    white-space: nowrap;
+  }
+
   .lead {
     margin: 0;
     max-width: 26ch * 1.6;

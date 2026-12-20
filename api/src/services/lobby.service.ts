@@ -67,17 +67,17 @@ export class LobbyService {
     const lobbyUrl = `${url}/lobby/${safeLobbyName(lobby.name)}/${lobby.id}`;
 
     const html = `
-    <h1>${new URL(url).host}</h1>
-    <h2>Hi, ${request.ownerName}. You just successfully created the lobby '${lobby.name}'.</h2>
-    
+    <h1>Doodle chain <small>by awdlab</small></h1>
+    <h2>Hi, ${request.ownerName}. You started the project '${lobby.name}'.</h2>
+
     <p>
-      You can view the lobby with the following link:
-      <a href="${lobbyUrl}">Lobby link</a>
+      Open it any time with this link:
+      <a href="${lobbyUrl}">${lobby.name}</a>
     </p>
 
     `;
 
-    this._mailService.sendMail(lobby.creatorEmail, `Lobby created - ${new URL(url).host}`, html);
+    this._mailService.sendMail(lobby.creatorEmail, `Project started: ${lobby.name} - Doodle chain`, html);
 
     const res: LobbyResponse = {
       id: lobby.id,
@@ -206,13 +206,14 @@ export class LobbyService {
     const rejectUrl = `${url}/lobby/reject/${lobby.id}/${newIncrement.confirmCode}`;
 
     const html = `
-    <h2>${request.name} has added a new iteration to ${lobby.name}</h2>
+    <h1>Doodle chain <small>by awdlab</small></h1>
+    <h2>${request.name} added their part to ${lobby.name}</h2>
     <img src="cid:1">
     <a href="${acceptUrl}">Accept</a>
     <a href="${rejectUrl}">Reject</a>
     `;
 
-    this._mailService.sendMail(lobby.creatorEmail, 'New iteration added to lobby', html, imgData);
+    this._mailService.sendMail(lobby.creatorEmail, `New contribution to ${lobby.name} - Doodle chain`, html, imgData);
   }
 
   public async editIncrement(request: EditPixelsRequest, user: UserInfo) {

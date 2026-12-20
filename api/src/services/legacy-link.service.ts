@@ -55,15 +55,14 @@ export class LegacyLinkService {
     });
 
     const url = `${this._config.appUrl}/settings/link/${token}`;
-    const host = new URL(this._config.appUrl).host;
     const html = `
-    <h1>${host}</h1>
-    <p>Someone asked to move the paint lobbies of this email address to their new awdlab account.</p>
+    <h1>Doodle chain <small>by awdlab</small></h1>
+    <p>Someone asked to move the Doodle chain projects of this email address to their new awdlab account.</p>
     <p>If that was you, open this link while signed in to that account (valid for 1 hour):
-      <a href="${url}">Connect my old paint lobbies</a></p>
+      <a href="${url}">Connect my old projects</a></p>
     <p>If it was not you, ignore this mail; nothing changes.</p>
     `;
-    this._mail.sendMail(email, `Connect your old paint lobbies - ${host}`, html);
+    this._mail.sendMail(email, 'Connect your old Doodle chain projects', html);
     return true;
   }
 

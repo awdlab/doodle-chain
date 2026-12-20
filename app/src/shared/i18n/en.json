@@ -4,12 +4,12 @@
     "account": "Your awdlab account",
     "accountText": "You sign in to paint with your awdlab account. Name, sign-in methods, data download and deletion are on the account page.",
     "manageAccount": "Manage account",
-    "legacyTitle": "Projects from your old paint login",
-    "legacyText": "Projects from the old paint login move to this account on their own if both use the same email address. If your old login used another address, enter it here: we send it a link that moves those projects to this account.",
+    "legacyTitle": "Projects from your old Doodle chain login",
+    "legacyText": "Projects from the old Doodle chain login move to this account on their own if both use the same email address. If your old login used another address, enter it here: we send it a link that moves those projects to this account.",
     "legacyEmail": "Email of your old login",
     "legacySend": "Send link",
     "legacySent": "We sent a link to {{email}} (valid for 1 hour). Open it while signed in to this account.",
-    "legacyNotFound": "No projects from the old paint login use {{email}}.",
+    "legacyNotFound": "No projects from the old Doodle chain login use {{email}}.",
     "legacyInvalidEmail": "Please enter an email address.",
     "linkTitle": "Connect old projects",
     "linkWorking": "Moving your projects",
@@ -27,7 +27,8 @@
     "cancel": "Cancel"
   },
   "home": {
-    "title": "Welcome to awd paint!",
+    "title": "Welcome to Doodle chain!",
+    "byline": "by awdlab",
     "createLobby": "Start project",
     "myLobbies": "My projects",
     "settings": "Settings",
@@ -57,7 +58,7 @@
   "myLobbies": {
     "title": "My projects",
     "noLobbies": "You have no projects yet!",
-    "missing": "Missing projects from your old paint login?",
+    "missing": "Missing projects from your old Doodle chain login?",
     "connectOld": "Connect them"
   },
   "lobby": {
