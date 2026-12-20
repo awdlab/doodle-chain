@@ -18,7 +18,8 @@ COPY ./api/swagger.json .
 COPY --from=base /app/node_modules ./node_modules
 
 RUN pnpm run codegen
-RUN pnpm run build
+# Prerendering fetches environment.json; the real one is mounted at runtime (awdware-secrets).
+RUN echo "{}" > src/environment.json && pnpm run build
 
 
 FROM mirror.gcr.io/library/node:22-alpine3.24
