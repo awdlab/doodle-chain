@@ -12,13 +12,14 @@ import { DialogService } from '@shared/controls';
 import { fromEvent } from 'rxjs';
 
 import { BaseComponent } from './base/base.component';
+import { MaintenanceBanner } from './base/maintenance-banner';
 
 const cursors = ['default', 'pointer', 'text', 'none'] as const;
 type Cursor = (typeof cursors)[number];
 
 @Component({
   selector: 'app-root',
-  imports: [BaseComponent],
+  imports: [BaseComponent, MaintenanceBanner],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

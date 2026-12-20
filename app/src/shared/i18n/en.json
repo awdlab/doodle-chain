@@ -1,4 +1,11 @@
 {
+  "maintenance": {
+    "now": "Maintenance in progress.",
+    "nowUntil": "Maintenance in progress until {{until}}.",
+    "planned": "Maintenance planned: {{from}}.",
+    "plannedRange": "Maintenance planned: {{from}} – {{until}}.",
+    "backBy": "Back by {{until}}."
+  },
   "settings": {
     "title": "Settings",
     "account": "Your awdlab account",

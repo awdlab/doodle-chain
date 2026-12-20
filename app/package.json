@@ -24,7 +24,7 @@
     "@angular/platform-server": "^22.3.3",
     "@angular/router": "^22.3.3",
     "@angular/ssr": "^22.3.2",
-    "@awdlab/account": "0.4.0",
+    "@awdlab/account": "0.5.0",
     "@fontsource-variable/playpen-sans": "^5.3.1",
     "@ngneers/signal-translate": "^22.0.1",
     "express": "^5.3.0",
@@ -63,6 +63,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "istanbul-lib-instrument": "^6.0.3",
+    "jsdom": "^31.3.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
