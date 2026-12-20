@@ -53,7 +53,7 @@
                       }
                     </ul>
                   }
-                  @if (!u.userId) {
+                  @if (!u.userId && u.email) {
                     <div class="link">
                       <label>
                         {{ i18n.admin_linkTo() }}

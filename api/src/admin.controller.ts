@@ -63,12 +63,12 @@ export class AdminController {
       users.push({ userId, lobbies });
     }
     for (const l of legacy) {
-      users.push({ email: l._id, lobbies: l.n });
+      users.push({ email: l._id ?? '', lobbies: l.n });
     }
     return users.sort((a, b) => b.lobbies - a.lobbies);
   }
 
-  /** The lobbies of an account (`userId`) or of an old paint login (`email`). */
+  /** The lobbies of an account (`userId`) or of an old paint login (`email`; none: old lobbies without an email). */
   @Get('lobbies')
   public async lobbies(
     @Req() req: Request,
@@ -77,12 +77,9 @@ export class AdminController {
     @Query('email') email?: string
   ): Promise<LobbyPreviewResponse[]> {
     await requireAdmin(req, res);
-    if (!userId && !email) {
-      throw new BadRequestException('userId or email');
-    }
     const filter = userId
       ? { creatorUserId: userId }
-      : { creatorEmail: email, creatorUserId: { $exists: false } };
+      : { creatorEmail: email || { $not: /./ }, creatorUserId: { $exists: false } }; // none: '', null or missing
     return this._db.lobbies
       .find(filter, { projection: { _id: 0, id: 1, name: 1 } })
       .toArray() as Promise<LobbyPreviewResponse[]>;

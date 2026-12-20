@@ -65,7 +65,7 @@ export class AdminComponent {
   }
 
   protected label(u: AdminUserDto) {
-    return u.email ?? u.userId ?? '';
+    return u.email || u.userId || this.i18n.admin_noEmail();
   }
 
   protected navigateHome() {
