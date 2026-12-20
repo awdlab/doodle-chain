@@ -1,5 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
+// Self-hosted (no request to Google Fonts: that would send every visitor's IP to Google).
+@use '@fontsource-variable/playpen-sans';
 @use 'vars';
 @use 'icons.generated';
 @use 'sass:math';
