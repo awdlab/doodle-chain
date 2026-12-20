@@ -10,9 +10,9 @@ import { UserInfo } from './user-info.dto.js';
 /**
  * The shared awdlab session (sign-in happens at account.<domain>). Env: SUPERTOKENS_CONNECTION_URI,
  * SUPERTOKENS_API_KEY, APP_URL, COOKIE_DOMAIN; without a connection URI (never in production) it runs in dev
- * mode and the user id comes from the `paint_dev_uid` cookie.
+ * mode and the user id comes from the `doodle_dev_uid` cookie.
  */
-export const auth = expressAuth(process.env, { product: 'paint' });
+export const auth = expressAuth(process.env, { product: 'doodle' });
 
 /** The user's email from the core. Undefined in dev mode (mails to the user are skipped then). */
 export async function emailOf(userId: string): Promise<string | undefined> {
@@ -48,7 +48,7 @@ const cookie = (header: string | undefined, name: string) =>
  */
 export async function userIdFromCookies(cookieHeader: string | undefined): Promise<string | null> {
   if (auth.dev) {
-    return devUserId(cookie(cookieHeader, 'paint_dev_uid'));
+    return devUserId(cookie(cookieHeader, 'doodle_dev_uid'));
   }
   const token = cookie(cookieHeader, 'sAccessToken');
   if (!token) {

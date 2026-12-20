@@ -13,7 +13,7 @@ import { MeService } from '../api';
 export class AuthService {
   private readonly _router = inject(Router);
   private readonly _meService = inject(MeService);
-  private readonly _acc = isBrowser() ? account({ product: 'paint' }) : null;
+  private readonly _acc = isBrowser() ? account({ product: 'doodle' }) : null;
 
   /** Call once at app start, before the first API call. True when the page is leaving for the terms page. */
   public async init(): Promise<boolean> {
