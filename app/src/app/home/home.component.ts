@@ -118,6 +118,9 @@ export class HomeComponent {
   protected navigateToTutorial(): void {
     this._router.navigate(['tutorial']);
   }
+  protected navigateToSettings(): void {
+    this._router.navigate(['settings']);
+  }
   protected navigateToExample(): void {
     this._router.navigate(['example']);
   }

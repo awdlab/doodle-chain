@@ -2,7 +2,7 @@
 
 ARG skipBuild=false
 
-FROM node:24
+FROM mirror.gcr.io/library/node:24
 
 # ENV YARN_CACHE_FOLDER=/tmp/yarn-cache
 

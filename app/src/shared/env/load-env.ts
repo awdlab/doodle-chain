@@ -14,4 +14,6 @@ export async function loadEnv() {
   objectKeys(env).forEach(k => {
     (environment[k] as any) = env[k];
   });
+  // The api is served under /api on the app's own origin (shared awdlab session cookie).
+  environment.apiUrl ||= win?.location.origin ?? '';
 }

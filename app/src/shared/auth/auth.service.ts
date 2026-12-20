@@ -1,97 +1,79 @@
-import { Service, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
+import { account } from '@awdlab/account';
 import { isBrowser } from '@shared/utils';
-import SuperTokens from 'supertokens-web-js';
-import Session from 'supertokens-web-js/recipe/session';
-import ThirdParty from 'supertokens-web-js/recipe/thirdparty';
 
-import { AuthService as ApiAuthService } from '../api';
-import { environment } from '../env';
+import { MeService } from '../api';
 
+/**
+ * The shared awdlab session: sign-in happens at account.<domain> (account.awdlab.dev), which sends the user back
+ * to the page they came from. Browser only; on the server every call answers "signed out".
+ */
 @Service()
 export class AuthService {
-  private readonly _isBrowser = isBrowser();
   private readonly _router = inject(Router);
-  private readonly _apiService = inject(ApiAuthService);
+  private readonly _meService = inject(MeService);
+  private readonly _acc = isBrowser() ? account({ product: 'paint' }) : null;
 
-  public init() {
-    if (!this._isBrowser) {
+  /** Call once at app start, before the first API call. True when the page is leaving for the terms page. */
+  public async init(): Promise<boolean> {
+    if (!this._acc) {
+      return false;
+    }
+    await this._acc.ready();
+    return this._acc.checkTermsOnStart();
+  }
+
+  /** Sends the user to the account app's sign-in; they come back to `url` (an app path) or the current page. */
+  public navigateToLogin(url?: string) {
+    if (!this._acc) {
       return;
     }
-    SuperTokens.init({
-      appInfo: {
-        apiDomain: environment.apiUrl,
-        apiBasePath: '/auth',
-        appName: 'paint-increment',
-      },
-      recipeList: [
-        Session.init({
-          tokenTransferMethod: 'cookie',
-        }),
-        ThirdParty.init(),
-      ],
-    });
+    const page = url !== undefined ? new URL(`/${url.replace(/^\//, '')}`, location.origin) : undefined;
+    if (this._acc.signIn(page) === 'failed') {
+      // The account app sent the user straight back without a session here (e.g. blocked cookies).
+      console.error('Sign-in failed');
+      this._router.navigate(['/']);
+    }
   }
 
-  public navigateToLogin(url?: string) {
-    localStorage.setItem('returnUrl', url ?? '');
-    this._router.navigate(['/auth/login']);
+  public async hasSession(): Promise<boolean> {
+    if (!this._acc) {
+      return false;
+    }
+    const { Session } = await this._acc.ready();
+    return Session.doesSessionExist();
   }
 
-  public async hasSession() {
-    return await Session.doesSessionExist();
+  public async userId(): Promise<string | undefined> {
+    if (!(await this.hasSession())) {
+      return undefined;
+    }
+    const { Session } = await this._acc!.ready();
+    return Session.getUserId();
   }
 
+  /** Refreshes the access token (e.g. before reconnecting the websocket). False when the session is gone. */
+  public async refresh(): Promise<boolean> {
+    if (!this._acc) {
+      return false;
+    }
+    const { Session } = await this._acc.ready();
+    return Session.attemptRefreshingSession();
+  }
+
+  /** The account page (handle, sign-in methods, data download, deletion), coming back to the current page. */
+  public accountUrl(): string | undefined {
+    return this._acc?.accountUrl();
+  }
+
+  /** Signs out of every awdlab app. */
   public async logout() {
-    await Session.signOut();
+    await this._acc?.signOut();
     this._router.navigate(['/']);
   }
 
-  public async getUserInfo() {
-    const user = this._apiService.authControllerGetUserInfo();
-    return user;
-  }
-
-  private handleThirdpartyInitiateError(error: any) {
-    console.error('Error initiating thirdparty login');
-    console.error(error);
-    // Future improvement: show a toast message if error.isSuperTokensGeneralError === true
-  }
-
-  private handleThirdpartyCallbackError(error: any) {
-    console.error('Error handling thirdparty login callback');
-    console.error(error);
-    // Future improvement: show a toast message if error.isSuperTokensGeneralError === true
-  }
-
-  private handleThirdpartyCallback(response: Awaited<ReturnType<typeof ThirdParty.signInAndUp>>) {
-    if (response.status === 'OK') {
-      const redirectTo = localStorage.getItem('returnUrl') || '/';
-      this._router.navigate([redirectTo]);
-    } else {
-      this._router.navigate(['auth']);
-    }
-  }
-
-  public async initiateThirdpartySignIn(provider: 'google' | 'discord') {
-    try {
-      const authUrl = await ThirdParty.getAuthorisationURLWithQueryParamsAndSetState({
-        thirdPartyId: provider,
-        frontendRedirectURI: `${location.origin}/auth/callback`,
-      });
-      // we redirect the user to the thirdparty for auth.
-      window.location.assign(authUrl);
-    } catch (err: any) {
-      this.handleThirdpartyInitiateError(err);
-    }
-  }
-
-  public async tryHandleThirdCallback() {
-    try {
-      const response = await ThirdParty.signInAndUp();
-      this.handleThirdpartyCallback(response);
-    } catch (err: any) {
-      this.handleThirdpartyCallbackError(err);
-    }
+  public getUserInfo() {
+    return this._meService.meControllerGetMe();
   }
 }

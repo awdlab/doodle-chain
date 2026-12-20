@@ -1,19 +1,7 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-  Req,
-  Res,
-  UseGuards,
-} from '@nestjs/common';
-import Session, { SessionContainer } from 'supertokens-node/recipe/session';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 
-import { AuthGuard } from './auth/auth.guard.js';
-import { Session as SessionDecorator } from './auth/session.decorator.js';
+import { requireUser, userOf } from './auth/auth.js';
 import { AddPixelsRequest } from './models/dtos/add-pixels-request.dto.js';
 import { ConfirmIncrementRequest } from './models/dtos/confirm-increment-request.dto.js';
 import { CreateLobbyRequest } from './models/dtos/create-lobby-request.dto.js';
@@ -28,7 +16,6 @@ import { ValidateInviteCodeRequestDto } from './models/dtos/validate-invite-code
 import { ValidateInviteCodeResponseDto } from './models/dtos/validate-invite-code-response.dto.js';
 import { ConfigService } from './services/config.service.js';
 import { LobbyService } from './services/lobby.service.js';
-import { getUserInfo } from './util/get-user-info.js';
 import { safeLobbyName } from './util/safe-lobby-name.js';
 
 @Controller('lobby')
@@ -47,14 +34,12 @@ export class LobbyController {
   }
 
   @Get('my-lobbies')
-  @UseGuards(new AuthGuard())
   public async myLobbies(
-    @SessionDecorator() session: SessionContainer
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
   ): Promise<LobbyPreviewResponse[]> {
-    const userInfo = await getUserInfo(session.getUserId());
-    if (!userInfo) {
-      throw new Error('User not found');
-    }
+    const userInfo = await requireUser(req, res);
+    await this._lobbyService.claimByEmail(userInfo);
     return this._lobbyService.getLobbiesOfUser(userInfo);
   }
 
@@ -65,19 +50,19 @@ export class LobbyController {
     @Param('lobbyId') lobbyId: string,
     @Query('isBrowser') isBrowser: boolean
   ): Promise<LobbyResponse> {
-    const session = isBrowser && (await Session.getSession(req, res, { sessionRequired: false }));
-    const userInfo = session ? await getUserInfo(session.getUserId()) : undefined;
+    // Server-side renders come without the user's cookies.
+    const userInfo = isBrowser ? ((await userOf(req, res)) ?? undefined) : undefined;
 
     return this._lobbyService.getLobby(lobbyId, userInfo);
   }
 
   @Post('invite')
-  @UseGuards(new AuthGuard())
   public async generateInvite(
     @Body() request: NewInviteCodeRequestDto,
-    @SessionDecorator() session: SessionContainer
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
   ): Promise<NewInviteCodeResponseDto> {
-    const userInfo = await getUserInfo(session.getUserId());
+    const userInfo = await requireUser(req, res);
     return this._lobbyService.generateInvite(request, userInfo);
   }
 
@@ -89,26 +74,23 @@ export class LobbyController {
   }
 
   @Post('validateCreator')
-  @UseGuards(new AuthGuard())
   public async validateCreator(
     @Body() request: ValidateCreatorSecretRequestDto,
-    @SessionDecorator() session: SessionContainer
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
   ): Promise<ValidateCreatorSecretResponseDto> {
-    const userInfo = await getUserInfo(session.getUserId());
+    const userInfo = await requireUser(req, res);
     return this._lobbyService.validateCreator(request, userInfo);
   }
 
   @Post()
-  @UseGuards(new AuthGuard())
   public async postLobby(
     @Body() request: CreateLobbyRequest,
-    @SessionDecorator() session: SessionContainer
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
   ): Promise<LobbyResponse> {
-    const userInfo = await getUserInfo(session.getUserId());
-    if (!userInfo) {
-      throw new Error('User not found');
-    }
-    return this._lobbyService.createLobby(request, userInfo.email);
+    const userInfo = await requireUser(req, res);
+    return this._lobbyService.createLobby(request, userInfo);
   }
 
   @Post('increment')
@@ -118,38 +100,34 @@ export class LobbyController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response
   ): Promise<void> {
-    const session = await Session.getSession(req, res, { sessionRequired: false });
-    const userInfo = session ? await getUserInfo(session.getUserId()) : undefined;
+    const userInfo = (await userOf(req, res)) ?? undefined;
     return this._lobbyService.addIncrement(request, userInfo);
   }
 
   @Patch('increment')
-  @UseGuards(new AuthGuard())
   public async editLobbyPoints(
     @Body() request: EditPixelsRequest,
-    @SessionDecorator() session: SessionContainer
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
   ): Promise<void> {
-    const userInfo = await getUserInfo(session.getUserId());
-    if (!userInfo) {
-      throw new Error('User not found');
-    }
+    const userInfo = await requireUser(req, res);
     return this._lobbyService.editIncrement(request, userInfo);
   }
 
   @Patch('increment/confirm')
-  @UseGuards(new AuthGuard())
   public async confirmIncrement(
     @Body() request: ConfirmIncrementRequest,
-    @SessionDecorator() session: SessionContainer
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
   ): Promise<void> {
-    const userInfo = await getUserInfo(session.getUserId());
+    const userInfo = await requireUser(req, res);
     return this._lobbyService.confirmIncrement(request, userInfo);
   }
 
   @Get('accept/:lobbyId/:code')
   public async acceptInvite(@Param('lobbyId') lobbyId: string, @Param('code') code: string) {
     const lobby = await this._lobbyService.acceptInvite(lobbyId, code);
-    const url = `${this._configService.config.clientAddress}/lobby/${safeLobbyName(lobby.name)}/${
+    const url = `${this._configService.appUrl}/lobby/${safeLobbyName(lobby.name)}/${
       lobby.id
     }?confirmed=true`;
     return `<script>window.location.href = "${url}";</script>`;
@@ -158,7 +136,7 @@ export class LobbyController {
   @Get('reject/:lobbyId/:code')
   public async rejectInvite(@Param('lobbyId') lobbyId: string, @Param('code') code: string) {
     const lobby = await this._lobbyService.rejectInvite(lobbyId, code);
-    const url = `${this._configService.config.clientAddress}/lobby/${safeLobbyName(lobby.name)}/${
+    const url = `${this._configService.appUrl}/lobby/${safeLobbyName(lobby.name)}/${
       lobby.id
     }?rejected=true`;
     return `<script>window.location.href = "${url}";</script>`;

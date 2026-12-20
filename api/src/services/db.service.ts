@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { Db, MongoClient } from 'mongodb';
 
 import { ConfigService } from './config.service.js';
+import { LegacyLink } from '../models/legacy-link.model.js';
 import { PaintLobby } from '../models/paint-lobby.model.js';
 
 @Injectable()
@@ -30,5 +31,9 @@ export class DbService {
 
   public get lobbies() {
     return this._db.collection<PaintLobby>('lobbies');
+  }
+
+  public get legacyLinks() {
+    return this._db.collection<LegacyLink>('legacyLinks');
   }
 }

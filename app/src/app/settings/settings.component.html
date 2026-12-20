@@ -1,0 +1,46 @@
+<div class="paper-container">
+  <h2>{{ i18n.settings_title() }}</h2>
+  <div class="content">
+    <section>
+      <h3>{{ i18n.settings_account() }}</h3>
+      <p>{{ i18n.settings_accountText() }}</p>
+      <awd-button
+        data-testid="manage-account-button"
+        (onClick)="openAccount()"
+        [text]="i18n.settings_manageAccount()"
+      />
+    </section>
+
+    <section id="old-login">
+      <h3>{{ i18n.settings_legacyTitle() }}</h3>
+      <p>{{ i18n.settings_legacyText() }}</p>
+      @if (sentTo(); as email) {
+        <p data-testid="legacy-link-sent" role="status">{{ i18n.settings_legacySent({ email }) }}</p>
+      } @else {
+        <awd-textbox
+          inputType="email"
+          [placeholder]="i18n.settings_legacyEmail()"
+          [ngModel]="legacyEmail()"
+          (ngModelChange)="legacyEmail.set($event)"
+          name="legacy_email"
+          data-testid="legacy-email-input"
+        />
+        @if (invalid()) {
+          <p class="error" role="alert">{{ i18n.settings_legacyInvalidEmail() }}</p>
+        }
+        @if (notFound(); as email) {
+          <p class="error" role="alert" data-testid="legacy-not-found">{{ i18n.settings_legacyNotFound({ email }) }}</p>
+        }
+        <awd-button
+          data-testid="legacy-link-button"
+          (onClick)="sendLegacyLink()"
+          [text]="i18n.settings_legacySend()"
+        />
+      }
+    </section>
+  </div>
+  <div class="actions">
+    <awd-button data-testid="back-button" (onClick)="navigateHome()" [text]="i18n.shared_goHome()" />
+    <awd-button data-testid="logout-button" (onClick)="logout()" [text]="i18n.shared_logout()" />
+  </div>
+</div>

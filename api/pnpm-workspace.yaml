@@ -3,6 +3,8 @@ allowBuilds:
   '@scarf/scarf': false
   canvas: true
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@awdlab/account@0.3.0'
 onlyBuiltDependencies:
   - canvas
   - esbuild

@@ -35,7 +35,9 @@ export const appConfig: ApplicationConfig = {
         typeof process === 'object' && process.env['APP_PORT']
           ? `localhost:${process.env['APP_PORT']}`
           : environment.apiUrl;
-      authService.init();
+      if (await authService.init()) {
+        return; // leaving for the account app's terms page
+      }
 
       await loadHammer();
       await userInfoService.init();

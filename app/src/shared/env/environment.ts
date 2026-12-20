@@ -1,5 +1,6 @@
 type Environment = {
   production: boolean;
+  /** Default: the page's origin. */
   apiUrl: string;
 };
 

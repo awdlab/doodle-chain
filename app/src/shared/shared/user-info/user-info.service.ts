@@ -24,7 +24,7 @@ export class UserInfoService {
       }
       const userInfo = assertBody(response);
       this._store.update(info => {
-        info.email = userInfo.email;
+        info.email = userInfo.email ?? info.email;
         return info;
       });
     }

@@ -1,4 +1,9 @@
 **/node_modules
+**/dist
 tmp
 .angular
 .vscode
+.git
+# runtime config, mounted by the server (awdware-secrets/<stage>/paint)
+api/config.json
+app/src/environment.json

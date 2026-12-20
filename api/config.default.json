@@ -1,16 +1,4 @@
 {
-  "auth": {
-    "connectionURI": "https://try.supertokens.com",
-    "apiKey": "abc123",
-    "google": {
-      "clientId": "abc123.apps.googleusercontent.com",
-      "clientSecret": "abc123"
-    },
-    "discord": {
-      "clientId": "abc123",
-      "clientSecret": "abc123"
-    }
-  },
   "mail": {
     "service": "gmail",
     "account": "something@gmail.com",
@@ -20,8 +8,5 @@
     "address": "mongodb://127.0.0.1:27017",
     "database": "paint-increment"
   },
-  "origins": ["localhost"],
-  "debug": "false",
-  "ownAddress": "http://localhost:3000",
-  "clientAddress": "http://localhost:4200"
+  "debug": "false"
 }

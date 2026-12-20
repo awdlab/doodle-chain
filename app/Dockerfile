@@ -1,4 +1,4 @@
-FROM node:22-alpine3.24 AS base
+FROM mirror.gcr.io/library/node:22-alpine3.24 AS base
 
 RUN npm i -g pnpm@11.8.0
 
@@ -21,7 +21,7 @@ RUN pnpm run codegen
 RUN pnpm run build
 
 
-FROM node:22-alpine3.24
+FROM mirror.gcr.io/library/node:22-alpine3.24
 
 WORKDIR /app
 

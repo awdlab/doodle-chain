@@ -3,9 +3,9 @@ import { Server as HttpServer } from 'http';
 import { Injectable } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { Server, Socket } from 'socket.io';
-import Session from 'supertokens-node/recipe/session';
 
 import { ConfigService } from './config.service.js';
+import { userIdFromCookies } from '../auth/auth.js';
 import {
   ExtractPayload,
   WsCommunication,
@@ -27,9 +27,6 @@ export class WsService {
 
   public init(httpServer: HttpServer) {
     this._io = new Server(httpServer, {
-      cors: {
-        origin: this._configService.config.origins,
-      },
       transports: ['websocket'],
       serveClient: false,
     });
@@ -42,28 +39,25 @@ export class WsService {
     });
 
     this._io.on('connection', async (socket: Socket) => {
-      const authToken = socket.handshake.auth['accessToken'] as string | undefined;
-      const uid = socket.handshake.auth['uid'] as string;
-
-      if (!authToken && !uid) {
-        socket.disconnect();
-        return;
-      }
-
-      let userIdFromSession: string | undefined = undefined;
+      // Signed in: the user id from the session cookie. Anonymous contributors (invite links): the client's
+      // random id, which is never trusted as a user (tryGetUserInfo only looks at the verified userId).
+      const uid = socket.handshake.auth['uid'] as string | undefined;
+      let userId: string | null = null;
       try {
-        if (authToken) {
-          userIdFromSession = (
-            await Session.getSessionWithoutRequestResponse(authToken)
-          ).getUserId();
-        }
+        userId = await userIdFromCookies(socket.handshake.headers.cookie);
       } catch (error) {
         console.log(error);
         this.sendToClient(socket, '401', { message: 'Invalid access token (expired?)' });
         socket.disconnect();
+        return;
       }
 
-      const clientId = userIdFromSession || uid;
+      const clientId = userId ?? uid;
+      if (!clientId) {
+        socket.disconnect();
+        return;
+      }
+      socket.data = { clientId, userId };
 
       WsState.clientState[clientId] = socket;
 
@@ -142,6 +136,13 @@ export class WsService {
   ): Observable<ExtractPayload<WsCommunication, T>> {
     return new Observable<ExtractPayload<WsCommunication, T>>(observer => {
       socket.on(method as string, (data: ExtractPayload<WsCommunication, T>) => {
+        // Identity comes from the handshake only; whatever the client put into the payload is replaced.
+        const { clientId, userId } = socket.data as { clientId: string; userId: string | null };
+        Object.assign(data as object, {
+          uid: clientId,
+          userId: userId ?? undefined,
+          authToken: undefined,
+        });
         console.log(`WS listened: ${method}`, data);
         observer.next(data);
       });

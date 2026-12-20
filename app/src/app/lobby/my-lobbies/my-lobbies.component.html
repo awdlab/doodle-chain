@@ -9,8 +9,15 @@
           <li>
             <a [routerLink]="lobby.link">{{ lobby.name }}</a>
           </li>
+        } @empty {
+          <li>{{ i18n.myLobbies_noLobbies() }}</li>
         }
       </ul>
+      <!-- ponytail: transition hint, remove with the legacy-link feature -->
+      <p class="old-login" data-testid="old-login-hint">
+        {{ i18n.myLobbies_missing() }}
+        <a routerLink="/settings" fragment="old-login">{{ i18n.myLobbies_connectOld() }}</a>
+      </p>
     }
   </div>
   <div class="actions">

@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
-import { AuthComponent, AuthCallbackComponent } from '@shared/auth';
-import { isLoggedInGuard } from '@shared/auth/auth.guard';
+import { isLoggedInGuard } from '@shared/auth';
 
 import { HomeComponent } from './home/home.component';
 import { DownloadComponent } from './lobby/download/download.component';
@@ -68,15 +67,17 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'auth',
+    path: 'settings',
+    canActivate: [isLoggedInGuard],
     children: [
       {
-        path: 'login',
-        component: AuthComponent,
+        path: '',
+        loadComponent: () => import('./settings/settings.component').then(m => m.SettingsComponent),
       },
       {
-        path: 'callback',
-        component: AuthCallbackComponent,
+        path: 'link/:token',
+        loadComponent: () =>
+          import('./settings/legacy-link-confirm.component').then(m => m.LegacyLinkConfirmComponent),
       },
     ],
   },

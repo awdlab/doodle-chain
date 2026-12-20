@@ -1,26 +1,39 @@
 import { writeFileSync } from 'fs';
 
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import supertokens from 'supertokens-node';
+import express from 'express';
 
 import { AppModule } from './app.module.js';
+import { auth } from './auth/auth.js';
 import { SupertokensExceptionFilter } from './auth/auth.filter.js';
-import { ConfigService } from './services/config.service.js';
+import { LobbyService } from './services/lobby.service.js';
 import { WsService } from './services/ws.service.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const cfgService = app.get(ConfigService);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const wsService = app.get(WsService);
-  const origins = cfgService.config.origins;
-  console.info('Enabled origins:');
-  console.info(origins);
-  app.enableCors({
-    origin: cfgService.config.origins,
-    allowedHeaders: ['content-type', ...supertokens.getAllCORSHeaders()],
-    credentials: true,
-  });
+  const lobbyService = app.get(LobbyService);
+
+  // Served on the app's own origin under /api (Traefik routes /api and /socket.io here), so the shared
+  // session cookie and its refresh (/api/auth/session/refresh) work without CORS.
+  app.setGlobalPrefix('api');
+  app.use(auth.middleware);
+  // Called by the account app (no session; Bearer GRANT_SECRET), before the terms gate.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .post(
+      '/api/account/:event',
+      express.json(),
+      auth.hooks({
+        secret: process.env.GRANT_SECRET ?? '',
+        onDeleteUser: userId => lobbyService.deleteLobbiesOfUser(userId),
+        onExportUser: userId => lobbyService.exportLobbiesOfUser(userId),
+      })
+    );
+  app.use('/api', auth.requireTerms);
   app.useGlobalFilters(new SupertokensExceptionFilter());
 
   const options = new DocumentBuilder()
@@ -32,7 +45,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, options);
   const outputPath = `${process.cwd()}/swagger.json`;
   writeFileSync(outputPath, JSON.stringify(document), { encoding: 'utf8' });
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('api/docs', app, document);
 
   const s = app.getHttpServer();
   wsService.init(s);

@@ -66,6 +66,11 @@
       [text]="i18n.home_myLobbies()"
     />
     @if (loggedIn()) {
+      <awd-button
+        data-testid="settings-button"
+        (onClick)="navigateToSettings()"
+        [text]="i18n.home_settings()"
+      />
       <awd-button data-testid="logout-button" (onClick)="logout()" [text]="i18n.shared_logout()" />
     }
   </div>

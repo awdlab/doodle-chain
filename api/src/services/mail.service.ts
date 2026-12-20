@@ -40,6 +40,9 @@ export class MailService {
       attachments: img ? [{ path: img, filename: 'img.png', cid: '1' }] : undefined,
     } as Mail.Options;
 
+    if (!to) {
+      return; // local dev mode: no email for the user
+    }
     if (to.endsWith('example.com')) {
       console.log('Not sending email to example.com');
       return;

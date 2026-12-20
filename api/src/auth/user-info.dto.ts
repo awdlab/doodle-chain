@@ -1,4 +1,5 @@
 export class UserInfo {
-  public email!: string;
   public id!: string;
+  /** From the account (core). Missing in local dev mode. */
+  public email?: string;
 }

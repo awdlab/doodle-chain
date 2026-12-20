@@ -26,6 +26,7 @@
     "@angular/platform-server": "^22.1.3",
     "@angular/router": "^22.1.3",
     "@angular/ssr": "^22.1.5",
+    "@awdlab/account": "0.3.0",
     "@fontsource-variable/playpen-sans": "^5.3.1",
     "@ngneers/signal-translate": "^22.0.0",
     "express": "^4.18.2",

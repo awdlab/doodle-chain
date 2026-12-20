@@ -24,6 +24,9 @@ import { WsState } from '../models/ws-state.model.js';
 import { id } from '../util/id.js';
 import { safeLobbyName } from '../util/safe-lobby-name.js';
 
+/** Lobbies are owned by the account user id; a lobby without one is from the old paint login (see claimByEmail). */
+const isOwner = (lobby: PaintLobby, user?: UserInfo) => !!user && lobby.creatorUserId === user.id;
+
 @Injectable()
 export class LobbyService {
   private readonly _dbService: DbService;
@@ -36,7 +39,7 @@ export class LobbyService {
     this._configService = configService;
   }
 
-  public async createLobby(request: CreateLobbyRequest, email: string) {
+  public async createLobby(request: CreateLobbyRequest, user: UserInfo) {
     const settings: PaintLobbySettings = {
       height: request.settings.height ?? 128,
       width: request.settings.height ?? 128,
@@ -53,17 +56,18 @@ export class LobbyService {
       name: request.name,
       increments: [],
       settings,
-      creatorEmail: email,
+      creatorUserId: user.id,
+      creatorEmail: user.email ?? '',
       inviteCodes: [],
     };
 
     await this._dbService.lobbies.insertOne(lobby);
 
-    const url = this._configService.config.clientAddress;
+    const url = this._configService.appUrl;
     const lobbyUrl = `${url}/lobby/${safeLobbyName(lobby.name)}/${lobby.id}`;
 
     const html = `
-    <h1>paint.awdware.de</h1>
+    <h1>${new URL(url).host}</h1>
     <h2>Hi, ${request.ownerName}. You just successfully created the lobby '${lobby.name}'.</h2>
     
     <p>
@@ -73,7 +77,7 @@ export class LobbyService {
 
     `;
 
-    this._mailService.sendMail(lobby.creatorEmail, 'Lobby created - paint.awdware.de', html);
+    this._mailService.sendMail(lobby.creatorEmail, `Lobby created - ${new URL(url).host}`, html);
 
     const res: LobbyResponse = {
       id: lobby.id,
@@ -96,7 +100,7 @@ export class LobbyService {
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
-    if (lobby.creatorEmail !== user.email) {
+    if (!isOwner(lobby, user)) {
       throw new Error('Cannot edit lobby if not creator');
     }
     const newCode = id();
@@ -133,7 +137,7 @@ export class LobbyService {
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
-    const isValid = lobby.creatorEmail === user.email;
+    const isValid = isOwner(lobby, user);
     return { isValid };
   }
 
@@ -156,7 +160,7 @@ export class LobbyService {
         };
       }),
       settings: lobby.settings,
-      isCreator: lobby.creatorEmail === user?.email,
+      isCreator: isOwner(lobby, user),
     };
     return res;
   }
@@ -197,7 +201,7 @@ export class LobbyService {
     WsState.deleteTimeout(lockData);
 
     const imgData = this.getImageDataForNewIncrement(lobby, newIncrement);
-    const url = this._configService.config.ownAddress;
+    const url = `${this._configService.appUrl}/api`;
     const acceptUrl = `${url}/lobby/accept/${lobby.id}/${newIncrement.confirmCode}`;
     const rejectUrl = `${url}/lobby/reject/${lobby.id}/${newIncrement.confirmCode}`;
 
@@ -216,7 +220,7 @@ export class LobbyService {
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
-    if (lobby.creatorEmail !== user.email) {
+    if (!isOwner(lobby, user)) {
       throw new Error('Cannot edit increment if not lobby owner');
     }
 
@@ -267,7 +271,7 @@ export class LobbyService {
     }
 
     if (!inviteCode) {
-      if (lobby.creatorEmail !== user?.email) {
+      if (!isOwner(lobby, user)) {
         throw new Error('create increment without invite code or being creator');
       }
       if (lobby.increments.length > 0) {
@@ -302,7 +306,7 @@ export class LobbyService {
       throw new Error('Cannot add increment because some pixels are already occupied.');
     }
 
-    if (lobby.creatorEmail !== user?.email && request.pixels.length > lobby.settings.maxPixels) {
+    if (!isOwner(lobby, user) && request.pixels.length > lobby.settings.maxPixels) {
       throw new Error(
         'Cannot add increment because it contains too many pixels and the iteration was not made by the creator'
       );
@@ -340,7 +344,7 @@ export class LobbyService {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
 
-    if (lobby.creatorEmail !== user.email) {
+    if (!isOwner(lobby, user)) {
       throw new Error('Invalid creator token');
     }
 
@@ -443,13 +447,49 @@ export class LobbyService {
   }
 
   public async getLobbiesOfUser(user: UserInfo): Promise<LobbyPreviewResponse[]> {
-    const lobbyIds = (
-      await this._dbService.lobbies.find({ creatorEmail: user.email }).toArray()
-    ).map(l => l.id);
+    const lobbyIds = (await this._dbService.lobbies.find({ creatorUserId: user.id }).toArray()).map(
+      l => l.id
+    );
     const lobbies = lobbyIds.map(l => this.getLobby(l, user));
     return (await Promise.all(lobbies)).map(l => ({
       id: l.id,
       name: l.name,
     }));
+  }
+
+  /**
+   * Hands lobbies from the old paint login (owned by email only) to the account with that email. Old users on the
+   * shared core sign in with the same email, so most lobbies move over on their own; the rest go through the
+   * emailed confirm link (LegacyLinkService). Returns how many lobbies were claimed.
+   */
+  public async claimByEmail(user: UserInfo, email = user.email): Promise<number> {
+    if (!email) {
+      return 0;
+    }
+    const res = await this._dbService.lobbies.updateMany(
+      { creatorEmail: email, creatorUserId: { $exists: false } },
+      { $set: { creatorUserId: user.id, creatorEmail: user.email ?? email } }
+    );
+    return res.modifiedCount;
+  }
+
+  public countUnclaimed(email: string) {
+    return this._dbService.lobbies.countDocuments({
+      creatorEmail: email,
+      creatorUserId: { $exists: false },
+    });
+  }
+
+  /** Account hook: the user was deleted at the account app. */
+  public async deleteLobbiesOfUser(userId: string) {
+    await this._dbService.lobbies.deleteMany({ creatorUserId: userId });
+  }
+
+  /** Account hook: the user's data download. */
+  public async exportLobbiesOfUser(userId: string) {
+    const lobbies = await this._dbService.lobbies
+      .find({ creatorUserId: userId }, { projection: { _id: 0, inviteCodes: 0 } })
+      .toArray();
+    return { lobbies };
   }
 }

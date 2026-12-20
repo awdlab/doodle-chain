@@ -1,0 +1,12 @@
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 40rem;
+}
+
+.error {
+  color: var(--color-error, #c0392b);
+}

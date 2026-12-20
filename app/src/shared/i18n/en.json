@@ -1,14 +1,21 @@
 {
-  "auth": {
-    "title": "Login",
-    "login": {
-      "google": "Login with Google",
-      "discord": "Login with Discord"
-    },
-    "callback": {
-      "signingIn": "Signing you in",
-      "alreadySignedIn": "Already signed in"
-    }
+  "settings": {
+    "title": "Settings",
+    "account": "Your awdlab account",
+    "accountText": "You sign in to paint with your awdlab account. Name, sign-in methods, data download and deletion are on the account page.",
+    "manageAccount": "Manage account",
+    "legacyTitle": "Projects from your old paint login",
+    "legacyText": "Projects from the old paint login move to this account on their own if both use the same email address. If your old login used another address, enter it here: we send it a link that moves those projects to this account.",
+    "legacyEmail": "Email of your old login",
+    "legacySend": "Send link",
+    "legacySent": "We sent a link to {{email}} (valid for 1 hour). Open it while signed in to this account.",
+    "legacyNotFound": "No projects from the old paint login use {{email}}.",
+    "legacyInvalidEmail": "Please enter an email address.",
+    "linkTitle": "Connect old projects",
+    "linkWorking": "Moving your projects",
+    "linkDone": "Done: {{count}} project(s) moved to this account.",
+    "linkFailed": "This link is invalid, expired, or was requested from another account.",
+    "toMyLobbies": "My projects"
   },
   "shared": {
     "loading": "Loading",
@@ -23,6 +30,7 @@
     "title": "Welcome to awd paint!",
     "createLobby": "Start project",
     "myLobbies": "My projects",
+    "settings": "Settings",
     "lead": "One canvas, passed from friend to friend. Everybody adds a few pixels — nobody draws it alone.",
     "stepsTitle": "How a project grows",
     "step1Title": "You start it",
@@ -48,7 +56,9 @@
   },
   "myLobbies": {
     "title": "My projects",
-    "noLobbies": "You have no projects yet!"
+    "noLobbies": "You have no projects yet!",
+    "missing": "Missing projects from your old paint login?",
+    "connectOld": "Connect them"
   },
   "lobby": {
     "title": "Project",
