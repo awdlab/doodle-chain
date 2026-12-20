@@ -31,8 +31,7 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              "src/environment.json"
+              }
             ],
             "styles": ["src/styles.scss"],
             "stylePreprocessorOptions": {

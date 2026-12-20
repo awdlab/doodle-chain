@@ -1,6 +1,5 @@
-import { inject, Service } from '@angular/core';
+import { inject, isDevMode, Service } from '@angular/core';
 import { AuthService } from '@shared/auth';
-import { environment } from '@shared/env';
 import { isBrowser } from '@shared/utils';
 import { Observable, of, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
@@ -29,7 +28,7 @@ export class WsService {
       return;
     }
     // Same origin: the server reads the user from the session cookie; uid only identifies anonymous visitors.
-    this.__socket = io(environment.apiUrl, {
+    this.__socket = io({
       transports: ['websocket'],
       auth: { uid: await this._idService.id() },
     });
@@ -47,7 +46,7 @@ export class WsService {
     });
 
     this._socket.on('connect', () => {
-      if (!environment.production) {
+      if (isDevMode()) {
         console.log('WS connected');
       }
     });
@@ -65,7 +64,7 @@ export class WsService {
       return;
     }
     this._socket.emit(method, payload);
-    if (!environment.production) {
+    if (isDevMode()) {
       console.log(`WS sent: ${method}`, payload);
     }
   }
@@ -82,7 +81,7 @@ export class WsService {
     }
     const subject = new Subject<ExtractPayload<WsCommunication, T>>();
     this._socket.on(method as string, (data: ExtractPayload<WsCommunication, T>) => {
-      if (!environment.production) {
+      if (isDevMode()) {
         console.log(`WS listened: ${method}`, data);
       }
       subject.next(data);

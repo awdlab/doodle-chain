@@ -27,6 +27,8 @@ export default [
     },
     rules: {
       "no-extra-semi": "error",
+      "@angular-eslint/component-selector": ["error", { type: "element", prefix: ["awd", "app"], style: "kebab-case" }],
+      "@angular-eslint/directive-selector": "off",
       // "rxjs/no-sharereplay": "error",
       // "rxjs/no-ignored-replay-buffer": "error",
       // "rxjs/no-ignored-takewhile-value": "error",

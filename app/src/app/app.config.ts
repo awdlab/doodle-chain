@@ -1,6 +1,7 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
+  DOCUMENT,
   inject,
   provideAppInitializer,
   provideZonelessChangeDetection,
@@ -9,7 +10,6 @@ import { provideClientHydration, withEventReplay, withNoIncrementalHydration } f
 import { provideRouter, withViewTransitions } from '@angular/router';
 import { ApiConfiguration, provideApi, WsService } from '@shared/api';
 import { AuthService } from '@shared/auth';
-import { environment, loadEnv } from '@shared/env';
 import { TranslateService } from '@shared/i18n';
 import { UserInfoService } from '@shared/shared/user-info';
 import { loadHammer } from '@shared/utils';
@@ -30,11 +30,11 @@ export const appConfig: ApplicationConfig = {
       // Nothing may render before the translations are in - an untranslated first paint
       // shows raw keys, and on the server it gets serialized into the HTML.
       const translationsReady = inject(TranslateService).ready;
-      await loadEnv();
+      // The api is served under /api on the app's own origin (shared awdlab session cookie).
       appCfg.rootUrl =
         typeof process === 'object' && process.env['APP_PORT']
           ? `localhost:${process.env['APP_PORT']}`
-          : environment.apiUrl;
+          : inject(DOCUMENT).location.origin;
       if (await authService.init()) {
         return; // leaving for the account app's terms page
       }

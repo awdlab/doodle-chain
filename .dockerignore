@@ -4,6 +4,5 @@ tmp
 .angular
 .vscode
 .git
-# runtime config, mounted by the server (awdware-secrets/<stage>/paint)
+# runtime config of the api, mounted by the server (awdware-secrets/<stage>/paint)
 api/config.json
-app/src/environment.json
