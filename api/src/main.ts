@@ -8,6 +8,7 @@ import express from 'express';
 import { AppModule } from './app.module.js';
 import { auth } from './auth/auth.js';
 import { SupertokensExceptionFilter } from './auth/auth.filter.js';
+import { DbService } from './services/db.service.js';
 import { LobbyService } from './services/lobby.service.js';
 import { WsService } from './services/ws.service.js';
 
@@ -15,6 +16,11 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const wsService = app.get(WsService);
   const lobbyService = app.get(LobbyService);
+  // The ops backup: it asks for a consistent copy (data/backup.db) with SIGUSR2, then picks it up.
+  const db = app.get(DbService);
+  process.on('SIGUSR2', () => {
+    db.backup().catch(e => console.error('Db: backup failed', e));
+  });
 
   // Served on the app's own origin under /api (Traefik routes /api and /socket.io here), so the shared
   // session cookie and its refresh (/api/auth/session/refresh) work without CORS.

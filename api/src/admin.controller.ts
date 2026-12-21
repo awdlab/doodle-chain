@@ -28,20 +28,14 @@ export class AdminController {
     @Res({ passthrough: true }) res: Response
   ): Promise<AdminUserDto[]> {
     await requireAdmin(req, res);
-    const byUser = await this._db.lobbies
-      .aggregate<{ _id: string; n: number }>([
-        { $match: { creatorUserId: { $exists: true } } },
-        { $group: { _id: '$creatorUserId', n: { $sum: 1 } } },
-      ])
-      .toArray();
-    const legacy = await this._db.lobbies
-      .aggregate<{ _id: string; n: number }>([
-        { $match: { creatorUserId: { $exists: false } } },
-        { $group: { _id: '$creatorEmail', n: { $sum: 1 } } },
-      ])
-      .toArray();
+    const byUser = await this._db.all<{ id: string; n: number }>(
+      'SELECT creatorUserId AS id, COUNT(*) AS n FROM lobbies WHERE creatorUserId IS NOT NULL GROUP BY creatorUserId'
+    );
+    const legacy = await this._db.all<{ email: string; n: number }>(
+      'SELECT creatorEmail AS email, COUNT(*) AS n FROM lobbies WHERE creatorUserId IS NULL GROUP BY creatorEmail'
+    );
 
-    const counts = new Map(byUser.map(u => [u._id, u.n]));
+    const counts = new Map(byUser.map(u => [u.id, Number(u.n)]));
     const users: AdminUserDto[] = [];
     if (!auth.dev) {
       let paginationToken: string | undefined;
@@ -63,7 +57,7 @@ export class AdminController {
       users.push({ userId, lobbies });
     }
     for (const l of legacy) {
-      users.push({ email: l._id ?? '', lobbies: l.n });
+      users.push({ email: l.email, lobbies: Number(l.n) });
     }
     return users.sort((a, b) => b.lobbies - a.lobbies);
   }
@@ -77,12 +71,10 @@ export class AdminController {
     @Query('email') email?: string
   ): Promise<LobbyPreviewResponse[]> {
     await requireAdmin(req, res);
-    const filter = userId
-      ? { creatorUserId: userId }
-      : { creatorEmail: email || { $not: /./ }, creatorUserId: { $exists: false } }; // none: '', null or missing
-    return this._db.lobbies
-      .find(filter, { projection: { _id: 0, id: 1, name: 1 } })
-      .toArray() as Promise<LobbyPreviewResponse[]>;
+    const lobbies = userId
+      ? await this._db.lobbies('creatorUserId = ?', userId)
+      : await this._db.lobbies('creatorEmail = ? AND creatorUserId IS NULL', email ?? ''); // none: ''
+    return lobbies.map(l => ({ id: l.id, name: l.name }));
   }
 
   /** Moves an old paint login's lobbies to an account, without the emailed confirm (the admin vouches). */

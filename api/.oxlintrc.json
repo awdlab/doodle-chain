@@ -59,13 +59,6 @@
         "typescript/unbound-method": "off",
         "no-unused-vars": "off"
       }
-    },
-    {
-      "files": ["migrations/**/*.ts", "migrate-mongo-config.ts"],
-      "rules": {
-        "typescript/no-require-imports": "off",
-        "typescript/no-unsafe-member-access": "off"
-      }
     }
   ]
 }

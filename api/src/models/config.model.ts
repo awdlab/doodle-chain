@@ -4,7 +4,8 @@ export interface Config {
     account: string;
     password: string;
   };
-  db: {
+  /** The old MongoDB, read once into the Turso db while that is empty (see mongo-import.ts). */
+  db?: {
     address: string;
     database: string;
   };

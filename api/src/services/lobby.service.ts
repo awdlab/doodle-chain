@@ -24,6 +24,20 @@ import { WsState } from '../models/ws-state.model.js';
 import { id } from '../util/id.js';
 import { safeLobbyName } from '../util/safe-lobby-name.js';
 
+/** Marks the lobby's pending increment as accepted. */
+const acceptUnconfirmed = (lobby: PaintLobby) => {
+  const i = lobby.increments.find(x => !x.confirmed);
+  if (i) {
+    i.confirmed = true;
+    i.confirmCode = null;
+  }
+};
+
+/** Drops the lobby's pending increments. */
+const rejectUnconfirmed = (lobby: PaintLobby) => {
+  lobby.increments = lobby.increments.filter(x => x.confirmed);
+};
+
 /** Lobbies are owned by the account user id; a lobby without one is from the old paint login (see claimByEmail). */
 const isOwner = (lobby: PaintLobby, user?: UserInfo) => !!user && lobby.creatorUserId === user.id;
 
@@ -61,7 +75,7 @@ export class LobbyService {
       inviteCodes: [],
     };
 
-    await this._dbService.lobbies.insertOne(lobby);
+    await this._dbService.insertLobby(lobby);
 
     const url = this._configService.appUrl;
     const lobbyUrl = `${url}/lobby/${safeLobbyName(lobby.name)}/${lobby.id}`;
@@ -77,7 +91,11 @@ export class LobbyService {
 
     `;
 
-    this._mailService.sendMail(lobby.creatorEmail, `Project started: ${lobby.name} - Doodle chain`, html);
+    this._mailService.sendMail(
+      lobby.creatorEmail,
+      `Project started: ${lobby.name} - Doodle chain`,
+      html
+    );
 
     const res: LobbyResponse = {
       id: lobby.id,
@@ -96,7 +114,7 @@ export class LobbyService {
     if (!user) {
       throw new Error('Cannot create invite if not logged in');
     }
-    const lobby = await this._dbService.lobbies.findOne({ id: request.lobbyId });
+    const lobby = await this._dbService.lobby(request.lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
@@ -105,12 +123,9 @@ export class LobbyService {
     }
     const newCode = id();
 
-    await this._dbService.lobbies.updateOne(
-      { id: request.lobbyId },
-      {
-        $push: { inviteCodes: newCode },
-      }
-    );
+    await this._dbService.updateLobby(request.lobbyId, l => {
+      l.inviteCodes.push(newCode);
+    });
 
     return { inviteCode: newCode };
   }
@@ -118,7 +133,7 @@ export class LobbyService {
   public async inviteValid(
     request: ValidateInviteCodeRequestDto
   ): Promise<ValidateInviteCodeResponseDto> {
-    const lobby = await this._dbService.lobbies.findOne({ id: request.lobbyId });
+    const lobby = await this._dbService.lobby(request.lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id${request.lobbyId}`);
     }
@@ -133,7 +148,7 @@ export class LobbyService {
     if (!user) {
       return { isValid: false };
     }
-    const lobby = await this._dbService.lobbies.findOne({ id: request.lobbyId });
+    const lobby = await this._dbService.lobby(request.lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
@@ -142,7 +157,7 @@ export class LobbyService {
   }
 
   public async getLobby(lobbyId: string, user?: UserInfo): Promise<LobbyResponse> {
-    const lobby = await this._dbService.lobbies.findOne({ id: lobbyId });
+    const lobby = await this._dbService.lobby(lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${lobbyId}`);
     }
@@ -166,12 +181,9 @@ export class LobbyService {
   }
 
   public async invalidateInvite(lobbyId: string, code: string) {
-    await this._dbService.lobbies.updateOne(
-      { id: lobbyId },
-      {
-        $pull: { inviteCodes: code },
-      }
-    );
+    await this._dbService.updateLobby(lobbyId, l => {
+      l.inviteCodes = l.inviteCodes.filter(c => c !== code);
+    });
   }
 
   public async addIncrement(request: AddPixelsRequest, user?: UserInfo) {
@@ -190,12 +202,9 @@ export class LobbyService {
       await this.invalidateInvite(lobby.id, request.inviteCode);
     }
 
-    await this._dbService.lobbies.updateOne(
-      { id: request.lobbyId },
-      {
-        $push: { increments: newIncrement },
-      }
-    );
+    await this._dbService.updateLobby(request.lobbyId, l => {
+      l.increments.push(newIncrement);
+    });
 
     const lockData = WsState.lockState[request.lobbyId];
     WsState.deleteTimeout(lockData);
@@ -213,11 +222,16 @@ export class LobbyService {
     <a href="${rejectUrl}">Reject</a>
     `;
 
-    this._mailService.sendMail(lobby.creatorEmail, `New contribution to ${lobby.name} - Doodle chain`, html, imgData);
+    this._mailService.sendMail(
+      lobby.creatorEmail,
+      `New contribution to ${lobby.name} - Doodle chain`,
+      html,
+      imgData
+    );
   }
 
   public async editIncrement(request: EditPixelsRequest, user: UserInfo) {
-    const lobby = await this._dbService.lobbies.findOne({ id: request.lobbyId });
+    const lobby = await this._dbService.lobby(request.lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
@@ -230,12 +244,12 @@ export class LobbyService {
       throw new Error(`Cannot find increment with id ${request.incrementId}`);
     }
 
-    await this._dbService.lobbies.updateOne(
-      { id: request.lobbyId, 'increments.id': request.incrementId },
-      {
-        $set: { 'increments.$.pixels': request.pixels.map(p => [p.x, p.y]) },
+    await this._dbService.updateLobby(request.lobbyId, l => {
+      const i = l.increments.find(x => x.id === request.incrementId);
+      if (i) {
+        i.pixels = request.pixels.map(p => [p.x, p.y]);
       }
-    );
+    });
   }
 
   private getImageDataForNewIncrement(lobby: PaintLobby, newIncrement: PaintIncrement) {
@@ -266,7 +280,7 @@ export class LobbyService {
     user?: UserInfo,
     inviteCode?: string
   ): Promise<PaintLobby> {
-    const lobby = await this._dbService.lobbies.findOne({ id: lobbyId });
+    const lobby = await this._dbService.lobby(lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id${lobbyId}`);
     }
@@ -340,7 +354,7 @@ export class LobbyService {
       throw new Error('Cannot create invite if not logged in');
     }
 
-    const lobby = await this._dbService.lobbies.findOne({ id: request.lobbyId });
+    const lobby = await this._dbService.lobby(request.lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${request.lobbyId}`);
     }
@@ -350,19 +364,9 @@ export class LobbyService {
     }
 
     if (request.accept) {
-      await this._dbService.lobbies.updateOne(
-        { id: request.lobbyId, 'increments.confirmed': false },
-        {
-          $set: { 'increments.$.confirmed': true, 'increments.$.confirmCode': null },
-        }
-      );
+      await this._dbService.updateLobby(request.lobbyId, acceptUnconfirmed);
     } else {
-      await this._dbService.lobbies.updateOne(
-        { id: request.lobbyId, 'increments.confirmed': false },
-        {
-          $pull: { increments: { confirmed: false } },
-        }
-      );
+      await this._dbService.updateLobby(request.lobbyId, rejectUnconfirmed);
     }
   }
 
@@ -375,7 +379,7 @@ export class LobbyService {
   }
 
   private async acceptOrReject(lobbyId: string, code: string, accept: boolean) {
-    const lobby = await this._dbService.lobbies.findOne({ id: lobbyId });
+    const lobby = await this._dbService.lobby(lobbyId);
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${lobbyId}`);
     }
@@ -387,75 +391,44 @@ export class LobbyService {
       throw new Error('Invalid confirm code');
     }
     if (accept) {
-      await this._dbService.lobbies.updateOne(
-        { id: lobbyId, 'increments.confirmed': false },
-        {
-          $set: { 'increments.$.confirmed': true, 'increments.$.confirmCode': null },
-        }
-      );
+      await this._dbService.updateLobby(lobbyId, acceptUnconfirmed);
     } else {
-      await this._dbService.lobbies.updateOne(
-        { id: lobbyId, 'increments.confirmed': false },
-        {
-          $pull: { increments: { confirmed: false } },
-        }
-      );
+      await this._dbService.updateLobby(lobbyId, rejectUnconfirmed);
     }
     return lobby;
   }
 
-  public deleteIteration(lobbyId: string, incrementId: string) {
-    return this._dbService.lobbies.updateOne(
-      { id: lobbyId },
-      {
-        $pull: { increments: { id: incrementId } },
-      }
-    );
+  public async deleteIteration(lobbyId: string, incrementId: string) {
+    await this._dbService.updateLobby(lobbyId, l => {
+      l.increments = l.increments.filter(x => x.id !== incrementId);
+    });
   }
 
-  public changeIterationName(lobbyId: string, incrementId: string, name: string) {
-    return this._dbService.lobbies.updateOne(
-      { id: lobbyId, 'increments.id': incrementId },
-      {
-        $set: { 'increments.$.name': name },
+  public async changeIterationName(lobbyId: string, incrementId: string, name: string) {
+    await this._dbService.updateLobby(lobbyId, l => {
+      const i = l.increments.find(x => x.id === incrementId);
+      if (i) {
+        i.name = name;
       }
-    );
+    });
   }
 
   public async changeIterationIndex(lobbyId: string, incrementId: string, index: number) {
-    const lobby = await this._dbService.lobbies.findOne({ id: lobbyId });
+    const lobby = await this._dbService.updateLobby(lobbyId, l => {
+      const from = l.increments.findIndex(x => x.id === incrementId);
+      if (from === -1) {
+        throw new Error(`Cannot find increment with id ${incrementId}`);
+      }
+      l.increments.splice(index, 0, ...l.increments.splice(from, 1));
+    });
     if (!lobby) {
       throw new Error(`Cannot find lobby with id ${lobbyId}`);
     }
-    const increment = lobby.increments.find(x => x.id === incrementId);
-    if (!increment) {
-      throw new Error(`Cannot find increment with id ${incrementId}`);
-    }
-    // pull the increment from the array
-    await this._dbService.lobbies.updateOne(
-      { id: lobbyId },
-      {
-        $pull: { increments: { id: incrementId } },
-      }
-    );
-    // push the increment to the new index
-    await this._dbService.lobbies.updateOne(
-      { id: lobbyId },
-      {
-        $push: { increments: { $each: [increment], $position: index } },
-      }
-    );
   }
 
   public async getLobbiesOfUser(user: UserInfo): Promise<LobbyPreviewResponse[]> {
-    const lobbyIds = (await this._dbService.lobbies.find({ creatorUserId: user.id }).toArray()).map(
-      l => l.id
-    );
-    const lobbies = lobbyIds.map(l => this.getLobby(l, user));
-    return (await Promise.all(lobbies)).map(l => ({
-      id: l.id,
-      name: l.name,
-    }));
+    const lobbies = await this._dbService.lobbies('creatorUserId = ?', user.id);
+    return lobbies.map(l => ({ id: l.id, name: l.name }));
   }
 
   /**
@@ -467,30 +440,32 @@ export class LobbyService {
     if (!email) {
       return 0;
     }
-    const res = await this._dbService.lobbies.updateMany(
-      { creatorEmail: email, creatorUserId: { $exists: false } },
-      { $set: { creatorUserId: user.id, creatorEmail: user.email ?? email } }
+    return this._dbService.updateLobbies(
+      'creatorEmail = ? AND creatorUserId IS NULL',
+      [email],
+      l => {
+        l.creatorUserId = user.id;
+        l.creatorEmail = user.email ?? email;
+      }
     );
-    return res.modifiedCount;
   }
 
-  public countUnclaimed(email: string) {
-    return this._dbService.lobbies.countDocuments({
-      creatorEmail: email,
-      creatorUserId: { $exists: false },
-    });
+  public async countUnclaimed(email: string) {
+    const row = await this._dbService.get<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM lobbies WHERE creatorEmail = ? AND creatorUserId IS NULL',
+      email
+    );
+    return Number(row?.n ?? 0);
   }
 
   /** Account hook: the user was deleted at the account app. */
   public async deleteLobbiesOfUser(userId: string) {
-    await this._dbService.lobbies.deleteMany({ creatorUserId: userId });
+    await this._dbService.run('DELETE FROM lobbies WHERE creatorUserId = ?', userId);
   }
 
   /** Account hook: the user's data download. */
   public async exportLobbiesOfUser(userId: string) {
-    const lobbies = await this._dbService.lobbies
-      .find({ creatorUserId: userId }, { projection: { _id: 0, inviteCodes: 0 } })
-      .toArray();
-    return { lobbies };
+    const lobbies = await this._dbService.lobbies('creatorUserId = ?', userId);
+    return { lobbies: lobbies.map(({ inviteCodes: _, ...l }) => l) };
   }
 }

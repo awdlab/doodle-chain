@@ -5,7 +5,6 @@ import { settings } from '../util/application-url';
 
 let frontendContainer: StartedTestContainer | undefined;
 let backendContainer: StartedTestContainer | undefined;
-let mongoDBContainer: StartedTestContainer | undefined;
 
 setup('Setup', async () => {
   if (!process.env.USE_CONTAINERS) {
@@ -14,20 +13,12 @@ setup('Setup', async () => {
 
   setup.setTimeout(5 * 60 * 1000);
 
-  const [mongoDBContainerBuild, backendContainerBuild, frontendContainerBuild] = await Promise.all([
-    GenericContainer.fromDockerfile('..', 'test/tests/setup/mongodb.Dockerfile').build(),
+  const [backendContainerBuild, frontendContainerBuild] = await Promise.all([
     GenericContainer.fromDockerfile('..', 'api/Dockerfile').build(),
     GenericContainer.fromDockerfile('..', 'app/Dockerfile').build(),
   ]);
 
-  mongoDBContainer = await mongoDBContainerBuild.withExposedPorts(27017).start();
-
-  backendContainer = await backendContainerBuild
-    .withEnvironment({
-      MONGODB_URI: 'mongodb://localhost:' + mongoDBContainer!.getFirstMappedPort(),
-    })
-    .withExposedPorts(80)
-    .start();
+  backendContainer = await backendContainerBuild.withExposedPorts(80).start();
 
   frontendContainer = await frontendContainerBuild
     .withEnvironment({
@@ -42,5 +33,4 @@ setup('Setup', async () => {
 // setup.afterAll(async () => {
 //   await frontendContainer?.stop();
 //   await backendContainer?.stop();
-//   await mongoDBContainer?.stop();
 // });

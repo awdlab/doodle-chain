@@ -396,3 +396,6 @@ Temporary Items
 # Local
 .env
 dist
+
+# Local Turso db (DB_PATH)
+/data/

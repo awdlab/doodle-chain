@@ -4,5 +4,6 @@ export interface LegacyLink {
   /** The account that asked; only it can confirm. */
   userId: string;
   email: string;
-  expires: Date;
+  /** UTC epoch ms. */
+  expires: number;
 }
