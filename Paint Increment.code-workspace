@@ -1,10 +1,6 @@
 {
   "folders": [
     {
-      "path": "api",
-      "name": "API"
-    },
-    {
       "path": "app",
       "name": "APP"
     },

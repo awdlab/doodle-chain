@@ -1,59 +1,35 @@
-# AwdPaint
+# Doodle chain
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.0.5.
+One Angular SSR app. Its server (`src/server.ts`, Hono) also serves the api under `/api` (`src/server/`) and the
+realtime lobby lock under `/socket.io`. The request and response types both sides use are in `src/shared/api/models.ts`.
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Development
 
 ```bash
-ng generate component component-name
+pnpm i
+pnpm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open http://localhost:4200. `ng serve` runs the api in-process. Socket.io can't share the dev server's http server, so
+the first request starts it on port 3000, and `proxy.conf.json` sends `/socket.io` there. After an edit to server code
+it restarts on its own.
+
+Without `SUPERTOKENS_CONNECTION_URI` the server runs in dev mode: there is no account app, and the user id comes from
+the `doodle_dev_uid` cookie (`dev-admin` is the admin).
+
+- Db: a Turso (SQLite) file at `DB_PATH`, default `data/doodle.db`.
+- Mail: `config.json` in this folder (`{ "mail": { "service", "account", "password" } }`, git-ignored). Without it,
+  mails are only logged.
+
+## Checks
 
 ```bash
-ng generate --help
+pnpm lint
+pnpm test          # unit tests (vitest)
+pnpm test:server   # db and lobby self-check against an in-memory db
 ```
 
-## Building
+## Production
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`app/Dockerfile` (build context: repo root) builds the one image. It runs `node server/server.mjs` on `PORT`, with the
+db in the `/data` volume and `config.json` mounted into `/app`. `docker kill -s USR2` writes `backup.db` next to the db.

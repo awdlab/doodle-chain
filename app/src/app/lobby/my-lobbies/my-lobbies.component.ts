@@ -23,7 +23,7 @@ export class MyLobbiesComponent {
   public readonly lobbies = resource<LobbyVM[], void>({
     defaultValue: [],
     loader: async () => {
-      const response = await this._lobbyService.lobbyControllerMyLobbies();
+      const response = await this._lobbyService.myLobbies();
       if (!response.ok) {
         // TODO: Handle error
         return [];

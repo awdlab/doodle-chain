@@ -41,5 +41,5 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# codegen
-src/shared/api/.api
+# Local Turso db (DB_PATH)
+/data/

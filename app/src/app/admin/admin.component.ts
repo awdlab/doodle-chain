@@ -20,7 +20,7 @@ export class AdminComponent {
   /** Null when the API says this user is no admin. */
   protected readonly users = resource({
     loader: async () => {
-      const res = await this._admin.adminControllerUsers();
+      const res = await this._admin.users();
       return res.ok ? assertBody(res) : null;
     },
   });
@@ -30,9 +30,7 @@ export class AdminComponent {
   protected readonly lobbies = resource({
     params: () => this.selected() ?? undefined,
     loader: async ({ params: u }) => {
-      const res = await this._admin.adminControllerLobbies(
-        u.userId ? { userId: u.userId } : { email: u.email }
-      );
+      const res = await this._admin.lobbies(u.userId ? { userId: u.userId } : { email: u.email });
       return (res.ok ? assertBody(res) : []).map(l => ({
         ...l,
         link: ['/lobby', safeLobbyName(l.name), l.id],
@@ -56,7 +54,7 @@ export class AdminComponent {
     if (!email || !userId) {
       return;
     }
-    const res = await this._admin.adminControllerLink({ body: { email, userId } });
+    const res = await this._admin.link({ email, userId });
     if (res.ok) {
       this.linked.set(assertBody(res).claimed);
       this.selected.set(null);

@@ -85,6 +85,6 @@ export class AuthService {
   }
 
   public getUserInfo() {
-    return this._meService.meControllerGetMe();
+    return this._meService.getMe();
   }
 }

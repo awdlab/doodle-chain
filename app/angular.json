@@ -33,16 +33,25 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": [
+              "src/styles.scss"
+            ],
             "stylePreprocessorOptions": {
-              "includePaths": ["src/shared/styles"]
+              "includePaths": [
+                "src/shared/styles"
+              ]
             },
             "scripts": [],
             "server": "src/main.server.ts",
             "ssr": {
               "entry": "src/server.ts"
             },
-            "outputMode": "server"
+            "outputMode": "server",
+            "externalDependencies": [
+              "@tursodatabase/database",
+              "supertokens-node",
+              "canvas"
+            ]
           },
           "configurations": {
             "production": {

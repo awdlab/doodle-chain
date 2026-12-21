@@ -1,8 +1,5 @@
-apiswagger.json
-api/config.json
-
-# This file is linked
-api/src/models/ws-event-definitions.model.ts
+# Mail account for the server (see app/README.md)
+app/config.json
 
 # AI
 **/.playwright-mcp/**

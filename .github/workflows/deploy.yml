@@ -2,7 +2,7 @@ name: Deploy to awdserver
 
 # The images are built here, not on the server — the root server has too little RAM
 # to build alongside the other apps. CI pushes to GHCR, the SSH step only pulls and
-# restarts. The api's config.json comes from Infisical (/doodle CONFIG_JSON) at deploy time.
+# restarts. The server's config.json (mail account) comes from Infisical (/doodle CONFIG_JSON) at deploy time.
 #
 # - Every push to main → `:test` → https://doodle.awdtest.de (awdware-secrets/test/doodle).
 # - Prod only by hand: Actions → "Deploy to awdserver" → Run workflow → target "prod"
@@ -35,11 +35,8 @@ jobs:
     permissions:
       contents: read
       packages: write
-    strategy:
-      matrix:
-        part: [app, api]
     env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/doodle-${{ matrix.part }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/doodle-app
 
     steps:
       - name: Checkout
@@ -61,18 +58,17 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
-          # Repo root: the api image copies a shared model from app/, the app image api/swagger.json.
           context: .
-          file: ${{ matrix.part }}/Dockerfile
+          file: app/Dockerfile
           push: true
           # Single arch — the server is amd64 and multi-arch doubles build time.
           platforms: linux/amd64
           tags: |
             ${{ env.IMAGE }}:${{ env.TARGET == 'prod' && 'latest' || 'test' }}
             ${{ env.IMAGE }}:${{ github.sha }}
-          # Layer cache lives in the Actions cache, one scope per image so they don't evict each other.
-          cache-from: type=gha,scope=${{ matrix.part }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.part }}
+          # Layer cache lives in the Actions cache.
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
 
   deploy:
     needs: image

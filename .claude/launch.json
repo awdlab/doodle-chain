@@ -14,16 +14,6 @@
         "start"
       ],
       "port": 4200
-    },
-    {
-      "name": "awd-paint-api",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "-C",
-        "api",
-        "start"
-      ],
-      "port": 3000
     }
   ]
 }

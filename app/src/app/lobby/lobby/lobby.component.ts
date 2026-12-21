@@ -195,11 +195,9 @@ export class LobbyComponent {
       this._activatedRoute.snapshot.queryParams['invite'] ??
       this._store.value?.inviteCodes?.[this.lobby().id];
     if (inviteCode) {
-      const response = await this._lobbyService.lobbyControllerValidateInvite({
-        body: {
-          inviteCode,
-          lobbyId: this.lobby().id,
-        },
+      const response = await this._lobbyService.validateInvite({
+        inviteCode,
+        lobbyId: this.lobby().id,
       });
       if (!response.ok) {
         // TODO: handle error
@@ -275,10 +273,8 @@ export class LobbyComponent {
 
   protected createInvite() {
     const generateCode = async () => {
-      const response = await this._lobbyService.lobbyControllerGenerateInvite({
-        body: {
-          lobbyId: this.lobby().id,
-        },
+      const response = await this._lobbyService.generateInvite({
+        lobbyId: this.lobby().id,
       });
       if (!response.ok) {
         throw new Error('Failed to generate invite code');
@@ -324,14 +320,12 @@ export class LobbyComponent {
     const contributorEmail = this._userInfoService.email;
     const contributorName = this._userInfoService.name;
     const newPixels = pixelArrayToIncrementPixel(this._drawLayer().pixels);
-    await this._lobbyService.lobbyControllerAddPointsToLobby({
-      body: {
-        email: contributorEmail,
-        inviteCode: this.inviteCode(),
-        lobbyId: this.lobby().id,
-        name: contributorName,
-        pixels: newPixels,
-      },
+    await this._lobbyService.addIncrement({
+      email: contributorEmail,
+      inviteCode: this.inviteCode(),
+      lobbyId: this.lobby().id,
+      name: contributorName,
+      pixels: newPixels,
     });
 
     this._lobbyLockService.unlock(this.lobby().id);
@@ -349,11 +343,9 @@ export class LobbyComponent {
   }
 
   private async acceptOrRejectIteration(accept: boolean) {
-    await this._lobbyService.lobbyControllerConfirmIncrement({
-      body: {
-        accept,
-        lobbyId: this.lobby().id,
-      },
+    await this._lobbyService.confirmIncrement({
+      accept,
+      lobbyId: this.lobby().id,
     });
     await this.triggerReloadLobby();
   }
@@ -364,7 +356,7 @@ export class LobbyComponent {
   }
 
   private async reloadLobby() {
-    const response = await this._lobbyService.lobbyControllerGetLobby({
+    const response = await this._lobbyService.getLobby({
       lobbyId: this.lobby().id,
       isBrowser: true,
     });
@@ -387,12 +379,10 @@ export class LobbyComponent {
   protected async saveEdit() {
     const iteration = this.lobby().pixelIterations[this._editIndex];
     const newPixels = pixelArrayToIncrementPixel(this._drawLayer().pixels);
-    const response = await this._lobbyService.lobbyControllerEditLobbyPoints({
-      body: {
-        incrementId: iteration.id,
-        lobbyId: this.lobby().id,
-        pixels: newPixels,
-      },
+    const response = await this._lobbyService.editIncrement({
+      incrementId: iteration.id,
+      lobbyId: this.lobby().id,
+      pixels: newPixels,
     });
     if (!response.ok) {
       // TODO: handle error

@@ -9,7 +9,7 @@ export async function lobbyResolver(
   const router = inject(Router);
   const lobbyService = inject(LobbyService);
   const browser = isBrowser();
-  const response = await lobbyService.lobbyControllerGetLobby({
+  const response = await lobbyService.getLobby({
     lobbyId: route.params['id'],
     isBrowser: browser,
   });

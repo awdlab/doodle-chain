@@ -52,9 +52,7 @@ export class NewLobbyComponent {
       },
     };
 
-    const response = await this._lobbyService.lobbyControllerPostLobby({
-      body: request,
-    });
+    const response = await this._lobbyService.create(request);
     if (!response.ok) {
       this.form.enable();
       // TODO: handle error

@@ -41,7 +41,7 @@ export class SettingsComponent {
     }
     this.sending.set(true);
     try {
-      const res = await this._meService.meControllerRequestLegacyLink({ body: { email } });
+      const res = await this._meService.requestLegacyLink({ email });
       if (!res.ok) {
         this.invalid.set(true);
       } else if (assertBody(res).sent) {

@@ -16,7 +16,9 @@ import { assertBody } from '@shared/utils';
         @if (result.isLoading()) {
           <awd-loading [label]="i18n.settings_linkWorking()" />
         } @else if (result.value(); as claimed) {
-          <p data-testid="legacy-link-done">{{ i18n.settings_linkDone({ count: claimed.count }) }}</p>
+          <p data-testid="legacy-link-done">
+            {{ i18n.settings_linkDone({ count: claimed.count }) }}
+          </p>
         } @else {
           <p data-testid="legacy-link-failed">{{ i18n.settings_linkFailed() }}</p>
         }
@@ -41,7 +43,7 @@ export class LegacyLinkConfirmComponent {
   protected readonly result = resource({
     params: () => this._token,
     loader: async ({ params: token }) => {
-      const res = await this._meService.meControllerConfirmLegacyLink({ body: { token } });
+      const res = await this._meService.confirmLegacyLink({ token });
       return res.ok ? { count: assertBody(res).claimed } : null;
     },
   });
