@@ -9,7 +9,7 @@ import { PaintLobby } from './src/models/paint-lobby.model.js';
 process.env.DB_PATH = ':memory:';
 
 async function main() {
-  const db = new DbService({ config: {} } as ConfigService);
+  const db = new DbService();
   await db.onModuleInit();
   const lobbies = new LobbyService(db, { sendMail() {} } as never, { appUrl: '' } as ConfigService);
 

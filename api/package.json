@@ -37,7 +37,6 @@
     "@tursodatabase/database": "0.8.4",
     "canvas": "3.2.5",
     "express": "^5.3.0",
-    "mongodb": "^7.10.1",
     "nanoid": "^6.0.2",
     "nodemailer": "^10.6.7",
     "reflect-metadata": "^0.2.2",

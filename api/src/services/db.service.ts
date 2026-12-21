@@ -4,8 +4,6 @@ import { dirname, join } from 'path';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { connect } from '@tursodatabase/database';
 
-import { ConfigService } from './config.service.js';
-import { importFromMongo } from './mongo-import.js';
 import { PaintLobby } from '../models/paint-lobby.model.js';
 
 type Conn = Awaited<ReturnType<typeof connect>>;
@@ -42,11 +40,6 @@ export class DbService implements OnModuleInit {
   public readonly path = process.env.DB_PATH ?? 'data/doodle.db';
   private _conn!: Conn;
   private _queue: Promise<unknown> = Promise.resolve();
-  private readonly _configService: ConfigService;
-
-  constructor(configService: ConfigService) {
-    this._configService = configService;
-  }
 
   public async onModuleInit() {
     if (this.path !== ':memory:') {
@@ -55,11 +48,6 @@ export class DbService implements OnModuleInit {
     this._conn = await connect(this.path);
     await this.migrate();
     console.log(`Db: opened ${this.path}`);
-
-    const mongo = this._configService.config.db;
-    if (mongo?.address && !(await this.get('SELECT 1 AS x FROM lobbies LIMIT 1'))) {
-      await importFromMongo(this, mongo.address, mongo.database);
-    }
   }
 
   private async migrate() {
