@@ -401,10 +401,21 @@ export class Lobbies {
    * Hands lobbies from the old paint login (owned by email only) to the account with that email. Old users on the
    * shared core sign in with the same email, so most lobbies move over on their own; the rest go through the
    * emailed confirm link (LegacyLinks). Returns how many lobbies were claimed.
+   * Also brings the user's own lobbies to their current email, so mails follow when they change it.
    */
   public async claimByEmail(user: UserInfo, email = user.email): Promise<number> {
     if (!email) {
       return 0;
+    }
+    const current = user.email;
+    if (current) {
+      await this._db.updateLobbies(
+        'creatorUserId = ? AND creatorEmail <> ?',
+        [user.id, current],
+        l => {
+          l.creatorEmail = current;
+        }
+      );
     }
     return this._db.updateLobbies('creatorEmail = ? AND creatorUserId IS NULL', [email], l => {
       l.creatorUserId = user.id;
@@ -425,9 +436,14 @@ export class Lobbies {
     await this._db.run('DELETE FROM lobbies WHERE creatorUserId = ?', userId);
   }
 
-  /** Account hook: the user's data download. */
+  /** Account hook: the user's data download. Without the contributors' emails: those are other people's data. */
   public async exportLobbiesOfUser(userId: string) {
     const lobbies = await this._db.lobbies('creatorUserId = ?', userId);
-    return { lobbies: lobbies.map(({ inviteCodes: _, ...l }) => l) };
+    return {
+      lobbies: lobbies.map(({ inviteCodes: _, ...l }) => ({
+        ...l,
+        increments: l.increments.map(({ email: _email, confirmCode: _code, ...i }) => i),
+      })),
+    };
   }
 }

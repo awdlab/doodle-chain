@@ -12,7 +12,7 @@ async function main() {
   const inc = (id: string, confirmed = true) => ({
     id,
     name: id,
-    email: '',
+    email: `${id}@contributor`,
     pixels: [[0, 0]] as [number, number][],
     confirmed,
     confirmCode: confirmed ? null : 'code',
@@ -57,6 +57,15 @@ async function main() {
   assert.deepStrictEqual(await lobbies.getLobbiesOfUser({ id: 'u1' }), [{ id: 'l1', name: 'L1' }]);
   const exported = await lobbies.exportLobbiesOfUser('u1');
   assert.ok(!('inviteCodes' in exported.lobbies[0]));
+  // the download is the owner's: contributors' emails stay out, their names and pixels are in
+  assert.ok(!JSON.stringify(exported).includes('@contributor'));
+  assert.strictEqual(exported.lobbies[0].increments.length, 3);
+
+  // A changed account email reaches the user's lobbies; without one nothing changes.
+  assert.strictEqual(await lobbies.claimByEmail({ id: 'u1', email: 'changed@x' }), 0);
+  assert.strictEqual((await db.lobby('l1'))!.creatorEmail, 'changed@x');
+  await lobbies.claimByEmail({ id: 'u1' });
+  assert.strictEqual((await db.lobby('l1'))!.creatorEmail, 'changed@x');
   await lobbies.deleteLobbiesOfUser('u1');
   assert.strictEqual(await db.lobby('l1'), undefined);
 
