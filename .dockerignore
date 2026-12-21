@@ -4,7 +4,5 @@ tmp
 .angular
 .vscode
 .git
-# runtime config (mail account), mounted by the server (awdware-secrets/<stage>/doodle)
-app/config.json
 # local dev db
 app/data

@@ -2,7 +2,7 @@ name: Deploy to awdserver
 
 # The images are built here, not on the server — the root server has too little RAM
 # to build alongside the other apps. CI pushes to GHCR, the SSH step only pulls and
-# restarts. The server's config.json (mail account) comes from Infisical (/doodle CONFIG_JSON) at deploy time.
+# restarts. Its secrets come from Infisical (/doodle) at deploy time.
 #
 # - Every push to main → `:test` → https://doodle.awdtest.de (awdware-secrets/test/doodle).
 # - Prod only by hand: Actions → "Deploy to awdserver" → Run workflow → target "prod"

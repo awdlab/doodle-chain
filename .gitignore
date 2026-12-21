@@ -1,6 +1,3 @@
-# Mail account for the server (see app/README.md)
-app/config.json
-
 # AI
 **/.playwright-mcp/**
 

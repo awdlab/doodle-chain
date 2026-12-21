@@ -10,7 +10,7 @@
     "serve:ssr:awd-paint": "node dist/awd-paint/server/server.mjs",
     "icons:gen": "node ./tools/icons-gen.mjs",
     "lint": "eslint src",
-    "test:server": "tsx src/server/db.check.ts"
+    "test:server": "tsx src/server/db.check.ts && tsx src/server/mail.check.ts"
   },
   "private": true,
   "type": "module",

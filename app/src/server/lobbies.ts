@@ -19,7 +19,7 @@ import { createCanvas } from 'canvas';
 import { nanoid } from 'nanoid';
 
 import { Db } from './db';
-import { Mail } from './mail';
+import { esc, Mail } from './mail';
 import { PaintIncrement, PaintLobby } from './models';
 import { lockState, stopTimer } from './ws/state';
 
@@ -78,11 +78,11 @@ export class Lobbies {
 
     const html = `
     <h1>Doodle chain <small>by awdlab</small></h1>
-    <h2>Hi, ${request.ownerName}. You started the project '${lobby.name}'.</h2>
+    <h2>Hi, ${esc(request.ownerName)}. You started the project '${esc(lobby.name)}'.</h2>
 
     <p>
       Open it any time with this link:
-      <a href="${lobbyUrl}">${lobby.name}</a>
+      <a href="${esc(lobbyUrl)}">${esc(lobby.name)}</a>
     </p>
 
     `;
@@ -200,7 +200,7 @@ export class Lobbies {
 
     const html = `
     <h1>Doodle chain <small>by awdlab</small></h1>
-    <h2>${request.name} added their part to ${lobby.name}</h2>
+    <h2>${esc(request.name)} added their part to ${esc(lobby.name)}</h2>
     <img src="cid:1">
     <a href="${acceptUrl}">Accept</a>
     <a href="${rejectUrl}">Reject</a>

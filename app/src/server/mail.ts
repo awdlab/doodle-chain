@@ -1,5 +1,9 @@
 import { sendMessage } from '@awdlab/account/server';
 
+/** User text for mail HTML: names and lobby names are written by users, so never raw HTML in our mails. */
+export const esc = (s: unknown) =>
+  String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
 /**
  * Sends the lobby mails through the account app (`POST /api/messages`, which holds the mail account), authenticated
  * with GRANT_SECRET. Without one (local dev) mails are only logged.
