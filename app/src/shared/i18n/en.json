@@ -61,9 +61,12 @@
     "maxPixels": "Max pixels",
     "size": "Size",
     "timeLimit": "Time limit (minutes)",
-    "create": "Create",
-    "emailNeeded": "You get an email when someone adds their part to your project, so you need a confirmed email address first.",
-    "addEmail": "Add email"
+    "create": "Create"
+  },
+  "emailNeeded": {
+    "title": "Email needed",
+    "text": "We email you when someone adds their part to your project. Confirm an email address first, then you can create one.",
+    "add": "Add email"
   },
   "myLobbies": {
     "title": "My projects",

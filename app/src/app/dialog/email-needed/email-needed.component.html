@@ -1,0 +1,17 @@
+<h2 id="email-needed-title">{{ i18n.emailNeeded_title() }}</h2>
+<div class="content">
+  <p>{{ i18n.emailNeeded_text() }}</p>
+</div>
+<div class="actions">
+  <awd-button
+    data-testid="go-home-button"
+    (onClick)="goHome()"
+    icon="i-tabler-home"
+    [tooltip]="i18n.shared_goHome()"
+  />
+  <awd-button
+    data-testid="add-email-button"
+    (onClick)="addEmail()"
+    [text]="i18n.emailNeeded_add()"
+  />
+</div>
