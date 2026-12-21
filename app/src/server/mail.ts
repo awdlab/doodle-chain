@@ -18,7 +18,7 @@ export class Mail {
   /** Fire and forget: a failed mail is logged, never fails the request. */
   public send(to: string, subject: string, html: string, img?: string) {
     if (!to) {
-      return; // local dev mode: no email for the user
+      return; // the user has no confirmed email (yet)
     }
     if (!this._account.secret) {
       console.log(`Mail: not sent to ${to}: ${subject}`);

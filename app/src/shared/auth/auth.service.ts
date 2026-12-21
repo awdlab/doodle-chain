@@ -73,6 +73,11 @@ export class AuthService {
     return this._acc?.accountUrl();
   }
 
+  /** The account app's page to confirm an email (needed to create a project), coming back to the current page. */
+  public emailUrl(): string | undefined {
+    return this._acc?.emailUrl();
+  }
+
   /** The account app's Impressum, privacy notice and terms (whatever its operator set up; none on the server). */
   public async legalLinks() {
     return (await this._acc?.links().catch(() => undefined)) ?? [];

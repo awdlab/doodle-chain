@@ -61,7 +61,9 @@
     "maxPixels": "Max pixels",
     "size": "Size",
     "timeLimit": "Time limit (minutes)",
-    "create": "Create"
+    "create": "Create",
+    "emailNeeded": "You get an email when someone adds their part to your project, so you need a confirmed email address first.",
+    "addEmail": "Add email"
   },
   "myLobbies": {
     "title": "My projects",

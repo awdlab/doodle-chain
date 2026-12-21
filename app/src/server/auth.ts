@@ -2,7 +2,6 @@ import { HonoAuth, honoAuth } from '@awdlab/account/hono';
 import { devUserId } from '@awdlab/account/server';
 import { UserInfo } from '@shared/api/models';
 import { HTTPException } from 'hono/http-exception';
-import supertokens from 'supertokens-node';
 import Session from 'supertokens-node/recipe/session';
 
 import type { Context } from 'hono';
@@ -22,17 +21,15 @@ export function createAuth(env: NodeJS.ProcessEnv) {
 export type Auth = ReturnType<typeof createAuth>;
 
 function helpers(auth: HonoAuth) {
-  /** The user's email from the core. Undefined in dev mode (mails to the user are skipped then). */
-  const emailOf = async (userId: string): Promise<string | undefined> =>
-    auth.dev ? undefined : (await supertokens.getUser(userId))?.emails[0];
-
   /** The signed-in user, or null. An expired access token answers 401 (the browser SDK refreshes and retries). */
   const userOf = async (c: Context): Promise<UserInfo | null> => {
     const s = await auth.session(c);
     if (s instanceof Response) {
       throw new HTTPException(401, { res: s });
     }
-    return s ? { id: s.userId, email: await emailOf(s.userId), admin: s.admin } : null;
+    // The confirmed email (`auth.emailOf`), not SuperTokens' sign-in address: Discord gives that one unverified.
+    // Dev mode: `<id>@dev.test` (only logged), none for `dev-no-email`.
+    return s ? { id: s.userId, email: (await auth.emailOf(s.userId)) ?? undefined, admin: s.admin } : null;
   };
 
   const requireUser = async (c: Context): Promise<UserInfo> =>
@@ -69,7 +66,7 @@ function helpers(auth: HonoAuth) {
     return session.getUserId();
   };
 
-  return { emailOf, userOf, requireUser, requireAdmin, userIdFromCookies };
+  return { userOf, requireUser, requireAdmin, userIdFromCookies };
 }
 
 const cookie = (header: string | undefined, name: string) =>

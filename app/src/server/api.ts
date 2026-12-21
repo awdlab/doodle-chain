@@ -88,7 +88,8 @@ export function apiRouter({ db, auth, lobbies, legacyLinks, appUrl }: ApiDeps) {
     return c.json(await lobbies.getLobby(c.req.param('lobbyId'), user));
   });
 
-  api.post('/lobby', async c => {
+  // The owner gets the project's mails (contributions to accept): no lobby without a confirmed email.
+  api.post('/lobby', auth.requireEmail, async c => {
     const user = await auth.requireUser(c);
     return c.json(await lobbies.createLobby(await c.req.json<CreateLobbyRequest>(), user));
   });
@@ -200,7 +201,7 @@ export function apiRouter({ db, auth, lobbies, legacyLinks, appUrl }: ApiDeps) {
       throw new HTTPException(400, { message: 'No such account' });
     }
     const claimed = await lobbies.claimByEmail(
-      { id: request.userId, email: await auth.emailOf(request.userId) },
+      { id: request.userId, email: (await auth.emailOf(request.userId)) ?? undefined },
       request.email
     );
     return c.json({ claimed });

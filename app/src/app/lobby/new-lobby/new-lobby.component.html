@@ -1,6 +1,12 @@
 <div class="paper-container">
   <h2>{{ i18n.newLobby_title() }}</h2>
   <div class="content">
+    @if (needsEmail()) {
+      <div class="email-needed" data-testid="email-needed" role="alert">
+        <p>{{ i18n.newLobby_emailNeeded() }}</p>
+        <awd-button data-testid="add-email-button" (onClick)="addEmail()" [text]="i18n.newLobby_addEmail()" />
+      </div>
+    }
     <form [formGroup]="form">
       <awd-textbox
         inputType="text"

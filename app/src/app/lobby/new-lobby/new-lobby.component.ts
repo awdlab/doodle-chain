@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CreateLobbyRequest, LobbyService } from '@shared/api';
+import { AuthService } from '@shared/auth';
 import { ButtonComponent, TextboxComponent } from '@shared/controls';
 import { TooltipDirective } from '@shared/controls/tooltip';
 import { injectI18n } from '@shared/i18n';
@@ -16,7 +17,25 @@ import { assertBody, objectKeys, safeLobbyName } from '@shared/utils';
 export class NewLobbyComponent {
   private readonly _lobbyService = inject(LobbyService);
   private readonly _router = inject(Router);
+  private readonly _auth = inject(AuthService);
   protected readonly i18n = injectI18n();
+  /** The project's mails go to its owner: without a confirmed email the api refuses to create one. */
+  protected readonly needsEmail = signal(false);
+
+  constructor() {
+    afterNextRender(async () => {
+      const me = await this._auth.getUserInfo();
+      this.needsEmail.set(me.ok && !me.body?.email);
+    });
+  }
+
+  /** To the account app, which comes back here once the email is confirmed. */
+  protected addEmail() {
+    const url = this._auth.emailUrl();
+    if (url) {
+      location.assign(url);
+    }
+  }
   protected readonly form = new FormGroup({
     name: new FormControl('', [
       Validators.required,
@@ -33,6 +52,9 @@ export class NewLobbyComponent {
   });
 
   protected async createLobby() {
+    if (this.needsEmail()) {
+      return; // the notice above the form says what to do
+    }
     const objKeys = objectKeys(this.form.controls);
     objKeys.forEach(key => {
       this.form.controls[key].markAsTouched();
@@ -55,6 +77,9 @@ export class NewLobbyComponent {
     const response = await this._lobbyService.create(request);
     if (!response.ok) {
       this.form.enable();
+      if (response.status === 403 && response.error?.error === 'email') {
+        this.needsEmail.set(true);
+      }
       // TODO: handle error
       return;
     }
