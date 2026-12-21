@@ -37,7 +37,7 @@ async function createBackend(env: NodeJS.ProcessEnv) {
   const appUrl = env['APP_URL'] ?? 'http://localhost:4200';
   const db = await Db.open(env['DB_PATH'] || 'data/doodle.db');
   const auth = createAuth(env);
-  const mail = Mail.fromConfigFile();
+  const mail = new Mail({ url: auth.account.url, secret: env['GRANT_SECRET'] });
   const lobbies = new Lobbies(db, mail, appUrl);
   const legacyLinks = new LegacyLinks(db, lobbies, mail, appUrl);
   return {

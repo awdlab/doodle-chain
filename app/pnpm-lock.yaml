@@ -33,8 +33,8 @@ importers:
         specifier: ^22.3.2
         version: 22.3.2(7a517162e93170e3c31945ba896eb5cc)
       '@awdlab/account':
-        specifier: 0.5.0
-        version: 0.5.0(hono@5.0.3)(supertokens-node@21.1.2(supports-color@8.1.1))(supertokens-web-js@0.14.0)
+        specifier: 0.6.0
+        version: 0.6.0(hono@5.0.3)(supertokens-node@21.1.2(supports-color@8.1.1))(supertokens-web-js@0.14.0)
       '@fontsource-variable/playpen-sans':
         specifier: ^5.3.1
         version: 5.3.1
@@ -71,9 +71,6 @@ importers:
       ngx-device-detector:
         specifier: ^12.0.0
         version: 12.0.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
-      nodemailer:
-        specifier: ^10.6.7
-        version: 10.6.7
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -138,9 +135,6 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
-      '@types/nodemailer':
-        specifier: ^8.0.2
-        version: 8.0.2
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.76.0
         version: 8.76.0(@typescript-eslint/parser@8.76.0(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
@@ -395,8 +389,8 @@ packages:
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
 
-  '@awdlab/account@0.5.0':
-    resolution: {integrity: sha512-QFwStiAbOFhwemk/ClGZ2R2FwGnlADjQ6maCljwajid2AU3Gvm4SUNv73e8hB5JUx6A5SuYJ8LNGEqGHmxyS2w==}
+  '@awdlab/account@0.6.0':
+    resolution: {integrity: sha512-EMGUIgFSlEemNFgWN9zTcqTwNBs2K5VOmCXbPMOF3a12Kjbawcg4DB+vuqXwNpSV/W4xrLIKZ22mwyfjxyzbxQ==}
     engines: {node: '>=22'}
     peerDependencies:
       hono: '>=4'
@@ -1734,9 +1728,6 @@ packages:
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
-
-  '@types/nodemailer@8.0.2':
-    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
 
   '@types/qs@6.15.1':
     resolution: {integrity: sha512-GZHUBZR9hckSUhrxmp1nG6NwdpM9fCunJwyThLW1X3AyHgd9IlHb6VANpQQqDr2o/qQp6McZ3y/IA2rVzKzSbw==}
@@ -3257,10 +3248,6 @@ packages:
     resolution: {integrity: sha512-d5F42lBs2joQkGNrIMVwWvM9wfSqvU/a3Lg+1GJMbNhflgOE6riYjwjkfCyNzNpvblWPeLIUn5Z78Rx6mAGXBg==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.7:
-    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
-    engines: {node: '>=20.0.0'}
-
   nodemailer@6.10.1:
     resolution: {integrity: sha512-Z+iLaBGVaSjbIzQ4pX6XV41HrooLsQ10ZWPUehGmuantvzWoDVBnmsdUcOIDM1t+yPor5pDhVlDESgOMEGxhHA==}
     engines: {node: '>=6.0.0'}
@@ -4570,7 +4557,7 @@ snapshots:
       package-manager-detector: 1.10.0
       tinyexec: 1.5.1
 
-  '@awdlab/account@0.5.0(hono@5.0.3)(supertokens-node@21.1.2(supports-color@8.1.1))(supertokens-web-js@0.14.0)':
+  '@awdlab/account@0.6.0(hono@5.0.3)(supertokens-node@21.1.2(supports-color@8.1.1))(supertokens-web-js@0.14.0)':
     optionalDependencies:
       hono: 5.0.3
       supertokens-node: 21.1.2(supports-color@8.1.1)
@@ -5616,10 +5603,6 @@ snapshots:
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
-
-  '@types/nodemailer@8.0.2':
-    dependencies:
-      '@types/node': 26.6.12
 
   '@types/qs@6.15.1': {}
 
@@ -7313,8 +7296,6 @@ snapshots:
     optional: true
 
   node-releases@2.0.69: {}
-
-  nodemailer@10.6.7: {}
 
   nodemailer@6.10.1: {}
 

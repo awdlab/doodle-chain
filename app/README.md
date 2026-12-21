@@ -18,8 +18,8 @@ Without `SUPERTOKENS_CONNECTION_URI` the server runs in dev mode: there is no ac
 the `doodle_dev_uid` cookie (`dev-admin` is the admin).
 
 - Db: a Turso (SQLite) file at `DB_PATH`, default `data/doodle.db`.
-- Mail: `config.json` in this folder (`{ "mail": { "service", "account", "password" } }`, git-ignored). Without it,
-  mails are only logged.
+- Mail: sent through the account app (`POST /api/messages`, `sendMessage` from `@awdlab/account/server`), which holds
+  the mail account; authenticated with `GRANT_SECRET`. Without it, mails are only logged.
 
 ## Checks
 
@@ -32,4 +32,4 @@ pnpm test:server   # db and lobby self-check against an in-memory db
 ## Production
 
 `app/Dockerfile` (build context: repo root) builds the one image. It runs `node server/server.mjs` on `PORT`, with the
-db in the `/data` volume and `config.json` mounted into `/app`. `docker kill -s USR2` writes `backup.db` next to the db.
+db in the `/data` volume. `docker kill -s USR2` writes `backup.db` next to the db.

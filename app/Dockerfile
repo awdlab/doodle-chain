@@ -27,7 +27,6 @@ ENV PORT=80
 # The Turso db file; the compose file mounts a volume here. backup.db next to it is the ops backup copy.
 ENV DB_PATH=/data/doodle.db
 VOLUME /data
-# Mail account: the compose file mounts config.json into /app.
 
 # node as the process itself (no pnpm/sh in between), so SIGUSR2 from the ops backup reaches it.
 CMD ["node", "server/server.mjs"]
